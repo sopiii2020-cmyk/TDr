@@ -1,0 +1,46 @@
+20 پروکسی برتر MTProto برای تلگرام
+زمان گزارش: 2026-12-09 12:22 UTC
+تست شده: 700 | تأیید شده با دیتاسنتر تلگرام: 474 | تأیید FakeTLS: 0 | فقط TCP: 5
+
+1. ping=198ms delay=167ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=bearencrypt.co&port=443&secret=5e8a1c3d7f2b9a4c6d0e1f8b3a7c2d9e
+2. ping=182ms delay=183ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=51.158.201.123&port=443&secret=083fe0c452e2407d835537872f097c54
+3. ping=178ms delay=184ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.219.24&port=8443&secret=104462821249bd7ac519130220c25d09
+4. ping=305ms delay=184ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=chalesh.khodkarbic.info&port=8443&secret=1603010200010001fc030386e24c3add
+5. ping=180ms delay=185ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=212.108.98.206&port=443&secret=1603010200010001fc030386e24c3add
+6. ping=183ms delay=185ms type=secure level=dc src=radikal:verified
+   tg://proxy?server=51.158.202.129&port=443&secret=dd083fe0c452e2407d835537872f097c54
+7. ping=327ms delay=185ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=94.184.39.6.aprawood.ir&port=2020&secret=00000000000000000000000000000000
+8. ping=182ms delay=186ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.219.31&port=8443&secret=104462821249bd7ac519130220c25d09
+9. ping=330ms delay=186ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=91.234.147.8.aprawood.ir&port=2020&secret=00000000000000000000000000000000
+10. ping=448ms delay=186ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=212.108.98.244.suser.ir&port=2020&secret=00000000000000000000000000000000
+11. ping=203ms delay=187ms type=classic level=dc src=radikal:top100.txt
+   tg://proxy?server=85.133.219.23&port=8443&secret=104462821249bd7ac519130220c25d09
+12. ping=203ms delay=187ms type=classic level=dc src=radikal:top100.txt
+   tg://proxy?server=51.158.202.129&port=443&secret=083fe0c452e2407d835537872f097c54
+13. ping=178ms delay=188ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.194.11&port=2020&secret=00000000000000000000000000000000
+14. ping=179ms delay=188ms type=classic level=dc src=radikal:top100.txt
+   tg://proxy?server=85.133.219.16&port=8443&secret=104462821249bd7ac519130220c25d09
+15. ping=184ms delay=188ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=212.108.98.201&port=443&secret=1603010200010001fc030386e24c3add
+16. ping=187ms delay=188ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=89.19.217.206&port=443&secret=44f63df50ec68c8fa7d7ea1347ef6ea4
+17. ping=196ms delay=188ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=72.56.25.83&port=443&secret=8d5d905ac8e48a0e931c4701502bf252
+18. ping=203ms delay=188ms type=classic level=dc src=radikal:top100.txt
+   tg://proxy?server=84.200.33.167&port=8443&secret=979b4f71cc4ac3897a145f3554a0d803
+19. ping=256ms delay=188ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=daemi.iaubpanel.info&port=8443&secret=1603010200010001fc030386e24c3add
+20. ping=303ms delay=188ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=nostalgi.khodkarbic.info&port=8443&secret=1603010200010001fc030386e24c3add
+
+نکته: برای استفاده، لینک هر خط را در تلگرام باز کنید یا فایل atpr را در تلگرام باز کنید.
