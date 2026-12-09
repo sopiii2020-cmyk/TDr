@@ -1,0 +1,52 @@
+name: MTProto proxy updater
+
+# Runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC =
+# 03:30, 09:30, 15:30, 21:30 Tehran time) and on manual dispatch.
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mtproto-updater
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    # Hard stop: the job can never run longer than 20 minutes.
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Collect, probe and rank proxies
+        run: python -m bot.main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EITAA_TOKEN: ${{ secrets.EITAA_TOKEN }}
+          EITAA_CHAT_ID: ${{ secrets.EITAA_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+
+      - name: Commit updated results
+        run: |
+          git config user.name "mtproto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add results
+          git commit -m "update: top MTProto proxies ($(date -u +'%Y-%m-%d %H:%M UTC'))" || echo "nothing to commit"
+          git push
