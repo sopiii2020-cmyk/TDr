@@ -1,46 +1,46 @@
 20 پروکسی برتر MTProto برای تلگرام
-زمان گزارش: 2026-12-10 05:29 UTC
-تست شده: 2646 | تأیید شده با دیتاسنتر تلگرام: 923 | تأیید FakeTLS: 0 | فقط TCP: 26
+زمان گزارش: 2026-12-10 05:30 UTC
+تست شده: 2646 | تأیید شده با دیتاسنتر تلگرام: 925 | تأیید FakeTLS: 0 | فقط TCP: 24
 
-1. ping=136ms delay=137ms type=classic level=dc src=radikal:verified
+1. ping=389ms delay=87ms type=secure level=dc src=solispirit
+   tg://proxy?server=hide.novcae.co.uk&port=8443&secret=dd104462821249bd7ac519130220c25d09
+2. ping=694ms delay=87ms type=secure level=dc src=radikal:verified
+   tg://proxy?server=speedtest.juhrsksde.info&port=8443&secret=dd71889eb517157210d61df330a5f11d95
+3. ping=87ms delay=88ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.196.12&port=8443&secret=104462821249bd7ac519130220c25d09
+4. ping=87ms delay=88ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.196.35&port=8443&secret=104462821249bd7ac519130220c25d09
+5. ping=86ms delay=89ms type=classic level=dc src=radikal:verified
    tg://proxy?server=91.234.147.19&port=443&secret=00000000000000000000000000000000
-2. ping=138ms delay=137ms type=classic level=dc src=radikal:top100.txt
-   tg://proxy?server=91.234.147.45&port=2020&secret=00000000000000000000000000000000
-3. ping=659ms delay=137ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=www.esantion.info&port=443&secret=00000000000000000000000000000000
-4. ping=699ms delay=137ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=api.esantion.info&port=443&secret=00000000000000000000000000000000
-5. ping=794ms delay=137ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=opt.server-space52.info&port=443&secret=00000000000000000000000000000000
-6. ping=136ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.12&port=2020&secret=00000000000000000000000000000000
-7. ping=137ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.11&port=2020&secret=00000000000000000000000000000000
-8. ping=137ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.10&port=2020&secret=00000000000000000000000000000000
-9. ping=137ms delay=138ms type=classic level=dc src=radikal:verified
+6. ping=87ms delay=89ms type=classic level=dc src=radikal:verified
    tg://proxy?server=91.234.147.13&port=2020&secret=00000000000000000000000000000000
-10. ping=141ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.28&port=2020&secret=00000000000000000000000000000000
-11. ping=149ms delay=138ms type=secure level=dc src=radikal:top100.txt
+7. ping=87ms delay=89ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.196.25&port=8443&secret=104462821249bd7ac519130220c25d09
+8. ping=88ms delay=89ms type=secure level=dc src=radikal:top100.txt
    tg://proxy?server=37.49.227.53&port=8443&secret=dd104462821249bd7ac519130220c25d09
-12. ping=324ms delay=138ms type=classic level=dc src=radikal:top100.txt
-   tg://proxy?server=melli.sincevidaokthen.co.uk&port=8443&secret=838619267a919dacbdef5e65f34a1043
-13. ping=611ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=server63.esantion.info&port=2020&secret=00000000000000000000000000000000
-14. ping=636ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=server83.esantion.info&port=2020&secret=00000000000000000000000000000000
-15. ping=659ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=web.esantion.info&port=2020&secret=00000000000000000000000000000000
-16. ping=669ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=www.esantion.info&port=2020&secret=00000000000000000000000000000000
-17. ping=755ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=magic.godserver52.info&port=443&secret=00000000000000000000000000000000
-18. ping=784ms delay=138ms type=classic level=dc src=radikal:verified
+9. ping=88ms delay=89ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=91.234.147.33&port=2020&secret=00000000000000000000000000000000
+10. ping=88ms delay=89ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=72.56.25.83&port=443&secret=8d5d905ac8e48a0e931c4701502bf252
+11. ping=88ms delay=89ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=72.56.94.135&port=9443&secret=58737358dee675be48618b79ece66f8c
+12. ping=718ms delay=89ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=server83.server-space52.info&port=2020&secret=00000000000000000000000000000000
+13. ping=726ms delay=89ms type=classic level=dc src=radikal:verified
    tg://proxy?server=samecore.sincevidaokthen.co.uk&port=443&secret=ca2a359591ad2004613c455c1f4d8d90
-19. ping=828ms delay=138ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=dpi.server-space52.info&port=443&secret=00000000000000000000000000000000
-20. ping=912ms delay=138ms type=secure level=dc src=radikal:verified
+14. ping=729ms delay=89ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=server93.server-space52.info&port=2020&secret=00000000000000000000000000000000
+15. ping=731ms delay=89ms type=secure level=dc src=radikal:verified
    tg://proxy?server=for-ir.speedtestcdn.info&port=8443&secret=dd71889eb517157210d61df330a5f11d95
+16. ping=1280ms delay=89ms type=secure level=dc src=radikal:verified
+   tg://proxy?server=tg4.quki-hub.com&port=9443&secret=dd58737358dee675be48618b79ece66f8c
+17. ping=87ms delay=90ms type=classic level=dc src=radikal:top100.txt
+   tg://proxy?server=51.158.202.65&port=443&secret=083fe0c452e2407d835537872f097c54
+18. ping=87ms delay=90ms type=classic level=dc src=radikal:top100.txt
+   tg://proxy?server=89.19.217.206&port=443&secret=44f63df50ec68c8fa7d7ea1347ef6ea4
+19. ping=87ms delay=90ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.196.18&port=8443&secret=104462821249bd7ac519130220c25d09
+20. ping=89ms delay=90ms type=classic level=dc src=radikal:verified
+   tg://proxy?server=85.133.196.40&port=8443&secret=104462821249bd7ac519130220c25d09
 
 نکته: برای استفاده، لینک هر خط را در تلگرام باز کنید یا فایل atpr را در تلگرام باز کنید.
