@@ -1,0 +1,47 @@
+20 پروکسی بهینه برای ADSL مخابرات (TCI) — فایل Adsl_1.atpr
+زمان گزارش: 2026-12-10 06:24 UTC
+تعداد: 20 | FakeTLS: 20 | سرور داخل ایران: 20
+تست این اجرا: 2626 پروکسی | تأیید دیتاسنتر: 2526
+
+1. ping=523ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=permiiium.lavazemi2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+2. ping=850ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=blue.golgoli2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+3. ping=172ms delay=170ms class=faketls+TLS country=IR
+   tg://proxy?server=book.malavanann.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add706c61792e676f6f676c652e636f6d
+4. ping=474ms delay=174ms class=faketls+TLS country=IR
+   tg://proxy?server=win.golgoli1.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+5. ping=490ms delay=151ms class=faketls+TLS country=IR
+   tg://proxy?server=dast.salemr.ir&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+6. ping=149ms delay=160ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.216&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+7. ping=154ms delay=165ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.190&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+8. ping=239ms delay=165ms class=faketls+TLS country=IR
+   tg://proxy?server=mini.lavazemi4.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+9. ping=151ms delay=166ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.186&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+10. ping=154ms delay=166ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.195&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+11. ping=156ms delay=167ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.196&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+12. ping=153ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.221&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+13. ping=230ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=box.lavazemi5.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+14. ping=252ms delay=169ms class=faketls+TLS country=IR
+   tg://proxy?server=nick.ciaude.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+15. ping=157ms delay=170ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.201&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+16. ping=245ms delay=171ms class=faketls+TLS country=IR
+   tg://proxy?server=pack.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+17. ping=553ms delay=172ms class=faketls+TLS country=IR
+   tg://proxy?server=moon.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+18. ping=663ms delay=172ms class=faketls+TLS country=IR
+   tg://proxy?server=nick.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+19. ping=228ms delay=174ms class=faketls+TLS country=IR
+   tg://proxy?server=box.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+20. ping=229ms delay=174ms class=faketls+TLS country=IR
+   tg://proxy?server=room.coworcker.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+
+نکته: اگر یکی در تلگرام Unavailable بود، مورد بعدی را امتحان کنید؛ موارد FakeTLS و داخل ایران بیشترین شانس اتصال روی ADSL را دارند.

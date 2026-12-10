@@ -1,103 +1,103 @@
 لیست پشتیبان 50 پروکسی (وقتی ۲۰ تا اول کار نکردند)
-زمان گزارش: 2026-12-10 05:50 UTC
+زمان گزارش: 2026-12-10 06:24 UTC
 
-1. ping=376ms delay=97ms class=faketls+TLS country=IR
+1. ping=490ms delay=151ms class=faketls+TLS country=IR
    tg://proxy?server=dast.salemr.ir&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-2. ping=94ms delay=98ms class=faketls+TLS country=IR
-   tg://proxy?server=85.133.200.243&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
-3. ping=96ms delay=100ms class=faketls+TLS country=IR
+2. ping=152ms delay=157ms class=faketls+TLS country=IR
    tg://proxy?server=85.133.200.251&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
-4. ping=128ms delay=104ms class=faketls+TLS country=IR
-   tg://proxy?server=blue.golgoli2.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-5. ping=410ms delay=104ms class=faketls+TLS country=IR
-   tg://proxy?server=book.malavanann.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-6. ping=93ms delay=105ms class=faketls+TLS country=IR
-   tg://proxy?server=87.248.129.221&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-7. ping=96ms delay=105ms class=faketls+TLS country=IR
-   tg://proxy?server=85.133.200.249&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
-8. ping=396ms delay=105ms class=faketls+TLS country=IR
-   tg://proxy?server=pack.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-9. ping=485ms delay=105ms class=faketls+TLS country=IR
-   tg://proxy?server=win.golgoli1.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-10. ping=403ms delay=106ms class=faketls+TLS country=IR
-   tg://proxy?server=room.coworcker.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-11. ping=96ms delay=107ms class=faketls+TLS country=IR
+3. ping=149ms delay=160ms class=faketls+TLS country=IR
    tg://proxy?server=87.248.129.216&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-12. ping=96ms delay=107ms class=faketls+TLS country=IR
-   tg://proxy?server=87.248.129.195&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-13. ping=495ms delay=107ms class=faketls+TLS country=IR
-   tg://proxy?server=hey.mamadkhatar.com&port=2058&secret=eefc799aa05d09d0fc7162bf0ddd880d5c6865792e6d616d61646b68617461722e636f6d
-14. ping=679ms delay=107ms class=faketls+TLS country=IR
-   tg://proxy?server=book.malavanann.co.uk&port=2053&secret=ee1603010200010001fc030386e24c3add706c61792e676f6f676c652e636f6d
-15. ping=604ms delay=108ms class=faketls+TLS country=IR
-   tg://proxy?server=mine.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-16. ping=94ms delay=109ms class=faketls+TLS country=IR
-   tg://proxy?server=85.133.200.213&port=8443&secret=ee104462821249bd7ac519130220c25d09626973636f7474692e79656b74616e65742e636f6d
-17. ping=96ms delay=109ms class=faketls+TLS country=IR
-   tg://proxy?server=87.248.129.190&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-18. ping=103ms delay=110ms class=faketls+TLS country=IR
+4. ping=154ms delay=160ms class=faketls+TLS country=IR
    tg://proxy?server=85.133.200.250&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
-19. ping=400ms delay=110ms class=faketls+TLS country=IR
-   tg://proxy?server=permiiium.lavazemi2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-20. ping=742ms delay=110ms class=faketls+TLS country=IR
-   tg://proxy?server=nick.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-21. ping=98ms delay=113ms class=faketls+TLS country=IR
-   tg://proxy?server=87.248.129.201&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-22. ping=102ms delay=113ms class=faketls+TLS country=IR
-   tg://proxy?server=85.133.200.245&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
-23. ping=227ms delay=113ms class=faketls+TLS country=IR
-   tg://proxy?server=box.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-24. ping=122ms delay=114ms class=faketls+TLS country=IR
+5. ping=157ms delay=160ms class=faketls+TLS country=IR
+   tg://proxy?server=85.133.200.243&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+6. ping=649ms delay=160ms class=faketls+TLS country=IR
    tg://proxy?server=permiiium.lavazemi2.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-25. ping=608ms delay=114ms class=faketls+TLS country=IR
-   tg://proxy?server=nick.ciaude.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-26. ping=104ms delay=115ms class=faketls+TLS country=IR
-   tg://proxy?server=85.133.200.241&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
-27. ping=123ms delay=115ms class=faketls+TLS country=IR
-   tg://proxy?server=room.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-28. ping=232ms delay=115ms class=faketls+TLS country=IR
-   tg://proxy?server=book.malavanann.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add706c61792e676f6f676c652e636f6d
-29. ping=458ms delay=115ms class=faketls+TLS country=IR
-   tg://proxy?server=moon.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-30. ping=491ms delay=115ms class=faketls+TLS country=IR
+7. ping=239ms delay=162ms class=faketls+TLS country=IR
    tg://proxy?server=win.golgoli1.co.uk&port=2053&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-31. ping=608ms delay=115ms class=faketls+TLS country=IR
+8. ping=150ms delay=163ms class=faketls+TLS country=IR
+   tg://proxy?server=85.133.200.245&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+9. ping=154ms delay=165ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.190&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+10. ping=239ms delay=165ms class=faketls+TLS country=IR
    tg://proxy?server=mini.lavazemi4.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-32. ping=121ms delay=116ms class=faketls+TLS country=IR
-   tg://proxy?server=box.lavazemi5.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-33. ping=103ms delay=117ms class=faketls+TLS country=IR
-   tg://proxy?server=87.248.129.196&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-34. ping=121ms delay=117ms class=faketls+TLS country=IR
-   tg://proxy?server=blue.golgoli2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
-35. ping=457ms delay=117ms class=faketls+TLS country=IR
-   tg://proxy?server=noron.jamejanhani1.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-36. ping=104ms delay=118ms class=faketls+TLS country=IR
+11. ping=151ms delay=166ms class=faketls+TLS country=IR
    tg://proxy?server=87.248.129.186&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
-37. ping=127ms delay=88ms class=faketls+TLS country=NL
-   tg://proxy?server=ams2.tlgfast.com&port=443&secret=ee2a4905e52c0b5fa1b009ec835de0e9b6616d73322e746c67666173742e636f6d
-38. ping=978ms delay=88ms class=faketls+TLS country=NL
-   tg://proxy?server=for-persian.collegealabama.co.uk&port=443&secret=ee71889eb517157210d61df330a5f11d956d656469612e737465616d706f77657265642e636f6d
-39. ping=86ms delay=89ms class=faketls+TLS country=NL
-   tg://proxy?server=31.57.250.144&port=2053&secret=ee2814374ffaea8e31bc5a78ea4e775c91646c2e676f6f676c652e636f6d
-40. ping=911ms delay=89ms class=faketls+TLS country=NL
+12. ping=154ms delay=166ms class=faketls+TLS country=IR
+   tg://proxy?server=85.133.200.249&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+13. ping=154ms delay=166ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.195&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+14. ping=304ms delay=166ms class=faketls+TLS country=IR
+   tg://proxy?server=hey.mamadkhatar.com&port=2058&secret=eefc799aa05d09d0fc7162bf0ddd880d5c6865792e6d616d61646b68617461722e636f6d
+15. ping=156ms delay=167ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.196&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+16. ping=153ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.221&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+17. ping=156ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=85.133.200.241&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+18. ping=230ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=box.lavazemi5.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+19. ping=523ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=permiiium.lavazemi2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+20. ping=850ms delay=168ms class=faketls+TLS country=IR
+   tg://proxy?server=blue.golgoli2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+21. ping=252ms delay=169ms class=faketls+TLS country=IR
+   tg://proxy?server=nick.ciaude.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+22. ping=157ms delay=170ms class=faketls+TLS country=IR
+   tg://proxy?server=87.248.129.201&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+23. ping=172ms delay=170ms class=faketls+TLS country=IR
+   tg://proxy?server=book.malavanann.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add706c61792e676f6f676c652e636f6d
+24. ping=245ms delay=171ms class=faketls+TLS country=IR
+   tg://proxy?server=pack.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+25. ping=553ms delay=172ms class=faketls+TLS country=IR
+   tg://proxy?server=moon.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+26. ping=663ms delay=172ms class=faketls+TLS country=IR
+   tg://proxy?server=nick.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+27. ping=228ms delay=174ms class=faketls+TLS country=IR
+   tg://proxy?server=box.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+28. ping=229ms delay=174ms class=faketls+TLS country=IR
+   tg://proxy?server=room.coworcker.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+29. ping=474ms delay=174ms class=faketls+TLS country=IR
+   tg://proxy?server=win.golgoli1.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+30. ping=164ms delay=175ms class=faketls+TLS country=IR
+   tg://proxy?server=85.133.200.213&port=8443&secret=ee104462821249bd7ac519130220c25d09626973636f7474692e79656b74616e65742e636f6d
+31. ping=378ms delay=176ms class=faketls+TLS country=IR
+   tg://proxy?server=book.malavanann.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+32. ping=496ms delay=177ms class=faketls+TLS country=IR
+   tg://proxy?server=book.malavanann.co.uk&port=2053&secret=ee1603010200010001fc030386e24c3add706c61792e676f6f676c652e636f6d
+33. ping=221ms delay=178ms class=faketls+TLS country=IR
+   tg://proxy?server=room.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+34. ping=232ms delay=180ms class=faketls+TLS country=IR
+   tg://proxy?server=mine.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+35. ping=818ms delay=180ms class=faketls+TLS country=IR
+   tg://proxy?server=blue.golgoli2.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+36. ping=589ms delay=181ms class=faketls+TLS country=IR
+   tg://proxy?server=noron.jamejanhani1.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+37. ping=521ms delay=138ms class=faketls+TLS country=NL
    tg://proxy?server=blue.collegealabama.co.uk&port=443&secret=ee71889eb517157210d61df330a5f11d956d656469612e737465616d706f77657265642e636f6d
-41. ping=88ms delay=90ms class=faketls+TLS country=NL
+38. ping=520ms delay=139ms class=faketls+TLS country=NL
+   tg://proxy?server=for-persian.collegealabama.co.uk&port=443&secret=ee71889eb517157210d61df330a5f11d956d656469612e737465616d706f77657265642e636f6d
+39. ping=139ms delay=140ms class=faketls+TLS country=NL
    tg://proxy?server=85.17.89.193&port=443&secret=ee76f6583e6b509d946c56287a9ca59dc362726f7773696e672e79616e6465782e636f6d
-42. ping=601ms delay=90ms class=faketls+TLS country=NL
-   tg://proxy?server=mtp.webvirt.cloud&port=443&secret=ee938dd87467bc49301de2e9765cf20f4374656c2e776562766972742e636c6f7564
-43. ping=10ms delay=91ms class=faketls+TLS country=US
-   tg://proxy?server=165.245.163.52&port=443&secret=eebd7794daf123f06abdf6364d24138ec67777772e636c6f7564666c6172652e636f6d
-44. ping=1448ms delay=91ms class=faketls+TLS country=DE
-   tg://proxy?server=persian.gulf.ir.olsjddhf.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e697374617469632e666172616b61762e636f6d
-45. ping=1093ms delay=92ms class=faketls+TLS country=DE
-   tg://proxy?server=always.for.you.ir.mausjakaqd.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e6963646e2e79656b74616e65742e636f6d
-46. ping=1181ms delay=92ms class=faketls+TLS country=DE
-   tg://proxy?server=telegram.best.ir.heazshddd.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e696d656469612e737465616d706f77657265642e636f6d
-47. ping=1342ms delay=92ms class=faketls+TLS country=DE
-   tg://proxy?server=always.for.you.ir.mausjakaqd.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e696d656469612e737465616d706f77657265642e636f6d
-48. ping=1431ms delay=92ms class=faketls+TLS country=DE
-   tg://proxy?server=hero.bandar-abbas.ir.juyfufyty.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e69626973636f7474692e79656b74616e65742e636f6d
-49. ping=1471ms delay=92ms class=faketls+TLS country=DE
-   tg://proxy?server=iranian-cheetah.ir.the-nice-mtproto.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e696d656469612e737465616d706f77657265642e636f6d
-50. ping=10ms delay=93ms class=faketls+TLS country=US
-   tg://proxy?server=201.79.136.110&port=443&secret=eeeb8cd153b40903f81f32e663ecb082e87777772e636c6f7564666c6172652e636f6d
+40. ping=137ms delay=141ms class=faketls+TLS country=NL
+   tg://proxy?server=31.57.250.144&port=2053&secret=ee2814374ffaea8e31bc5a78ea4e775c91646c2e676f6f676c652e636f6d
+41. ping=52ms delay=146ms class=faketls+TLS country=US
+   tg://proxy?server=66.63.162.192&port=9443&secret=eeaf476670f9161514e051899e390297aa7777772e636c6f7564666c6172652e636f6d
+42. ping=140ms delay=146ms class=faketls+TLS country=GB
+   tg://proxy?server=68.164.56.131&port=443&secret=ee5622e11fff3e49bcc85280197a6106b5742e6d656f772d6e6574776f726b2e636f6d
+43. ping=141ms delay=146ms class=faketls+TLS country=NL
+   tg://proxy?server=45.95.42.23&port=8443&secret=eecb57182154aa2419fd85f568d20cbb837777772e636c6f7564666c6172652e636f6d
+44. ping=184ms delay=146ms class=faketls+TLS country=NL
+   tg://proxy?server=ams2.tlgfast.com&port=443&secret=ee2a4905e52c0b5fa1b009ec835de0e9b6616d73322e746c67666173742e636f6d
+45. ping=916ms delay=146ms class=faketls+TLS country=GB
+   tg://proxy?server=pinklove.top&port=853&secret=ee54ce330e4690cc297d2b031ff3f288b06d742e616b656e61692e636c69636b
+46. ping=784ms delay=147ms class=faketls+TLS country=DE
+   tg://proxy?server=tar.salko.info&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+47. ping=913ms delay=147ms class=faketls+TLS country=GB
+   tg://proxy?server=m4in-fr4mes-are-comp1ex-but-cut3.top&port=853&secret=ee54ce330e4690cc297d2b031ff3f288b06d742e616b656e61692e636c69636b
+48. ping=932ms delay=147ms class=faketls+TLS country=GB
+   tg://proxy?server=skill-issue.top&port=853&secret=ee54ce330e4690cc297d2b031ff3f288b06d742e616b656e61692e636c69636b
+49. ping=1002ms delay=147ms class=faketls+TLS country=DE
+   tg://proxy?server=full-vasl.ir-xyz.gdhbvjshjrf.info&port=88&secret=ee0000f00f0f775555fffffff5006e2e696d656469612e737465616d706f77657265642e636f6d
+50. ping=1015ms delay=147ms class=faketls+TLS country=GB
+   tg://proxy?server=5hu7-up-4nd-sell-me-mor3-th353-chocol47e5.top&port=853&secret=ee54ce330e4690cc297d2b031ff3f288b06d742e616b656e61692e636c69636b
