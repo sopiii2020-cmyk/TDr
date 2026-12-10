@@ -47,4 +47,4 @@ class Config:
     smtp_port: int = _env_int("SMTP_PORT", 465)
     smtp_user: str = os.getenv("SMTP_USER", "")
     smtp_pass: str = os.getenv("SMTP_PASS", "")
-    mail_to: str = os.getenv("MAIL_TO", "Rahbarnejad@chmail.ir")
+    mail_to: str = os.getenv("MAIL_TO") or "Rahbarnejad@chmail.ir"
