@@ -12,6 +12,7 @@ import os
 import sys
 import time
 
+from . import adsl
 from .config import Config
 from .geoip import enrich
 from .notify import deliver
@@ -92,12 +93,27 @@ def main(argv=None) -> int:
     stats["iran"] = sum(1 for v in geo.values() if v.get("cc") == "IR")
 
     ranked = rank(pairs, geo)
-    paths = write_reports(cfg, ranked, stats, geo)
+
+    # ---- two extra 20-item lists tuned for Iranian ADSL ISPs ----------------
+    #   Adsl_1.atpr -> مخابرات (TCI)     Adsl_2.atpr -> مکس‌نت / آسیانت
+    adsl_lists = None
+    adsl_paths = {}
+    try:
+        adsl_lists = adsl.select(ranked, geo)
+        stats["adsl_tci"] = len(adsl_lists["tci"])
+        stats["adsl_mxat"] = len(adsl_lists["mxat"])
+        adsl_paths = adsl.write_files(cfg, adsl_lists, geo, stats)
+    except Exception as exc:
+        print(f"[adsl] selection failed, continuing without Adsl files: {exc}")
+
+    paths = write_reports(cfg, ranked, stats, geo, adsl_lists=adsl_lists)
+    paths.update(adsl_paths)
     stats["duration_s"] = round(time.monotonic() - started, 1)
 
     print("[main] ---- summary ----")
     print(f"[main] tested={stats['tested']} dc={stats['dc']} tls={stats['tls']} "
           f"tcp={stats['tcp']} failed={stats['failed']} "
+          f"adsl_tci={stats.get('adsl_tci', 0)} adsl_mxat={stats.get('adsl_mxat', 0)} "
           f"duration={stats['duration_s']}s")
     for index, (proxy, result) in enumerate(ranked[:10], 1):
         print(f"[main] #{index:2d} ping={result.tcp_ms}ms delay={result.rtt_ms}ms "
@@ -107,7 +123,16 @@ def main(argv=None) -> int:
     if args.skip_notify:
         print("[notify] skipped (--skip-notify)")
     else:
-        deliver(cfg, text, [paths["atpr"], paths["txt"], paths["backup"]])
+        eitaa_files = [(paths["atpr"], text)]
+        if adsl_paths.get("tci_atpr"):
+            eitaa_files.append((adsl_paths["tci_atpr"], adsl.CAPTION_TCI))
+        if adsl_paths.get("mxat_atpr"):
+            eitaa_files.append((adsl_paths["mxat_atpr"], adsl.CAPTION_MXAT))
+        attachments = [paths["atpr"], paths["txt"], paths["backup"]]
+        attachments += [adsl_paths[k] for k in ("tci_atpr", "tci_txt",
+                                                "mxat_atpr", "mxat_txt")
+                        if adsl_paths.get(k)]
+        deliver(cfg, text, attachments, eitaa_files=eitaa_files)
     print("[main] done")
     return 0
 

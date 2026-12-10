@@ -107,8 +107,14 @@ def _candidates(cfg) -> list:
     return out
 
 
-def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
-    """Send the .atpr file + summary to Eitaa via eitaayar.ir."""
+def send_eitaa(cfg, text: str, files_with_captions) -> bool:
+    """Send one or more files (each with its own caption) + summary to Eitaa.
+
+    ``files_with_captions`` is a list of ``(file_path, caption)`` tuples, in
+    the order they should appear in the channel (top20 first, then the two
+    ADSL lists).  Once a working chat id is found it is reused for the
+    remaining files without retrying the other candidates.
+    """
     if not cfg.eitaa_token:
         print("[notify] eitaa skipped: EITAA_TOKEN not set")
         return False
@@ -135,33 +141,47 @@ def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
     print(f"[notify] eitaa candidates: {[c[0] for c in candidates]}")
 
     sent_to = None
-    file_ok = False
+    file_ok = 0
+    file_wanted = 0
 
-    if file_path and os.path.exists(file_path):
+    for file_path, caption in files_with_captions:
+        if not (file_path and os.path.exists(file_path)):
+            print(f"[notify] eitaa sendFile skipped, file missing: {file_path}")
+            continue
+        file_wanted += 1
         filename = os.path.basename(file_path)
         mime = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
-        for cid, label in candidates:
-            with open(file_path, "rb") as fh:
-                files = {"file": (filename, fh, mime)}
-                try:
+        # the chat that worked for the first file goes first for the rest
+        ordered = ([(sent_to, "working chat")] if sent_to else []) + candidates
+        for cid, label in ordered:
+            ok = False
+            try:
+                with open(file_path, "rb") as fh:
+                    files = {"file": (filename, fh, mime)}
                     ok, desc, _ = _call(cfg, "sendFile",
-                                        {"chat_id": cid, "caption": text[:1000]},
+                                        {"chat_id": cid,
+                                         "caption": (caption or text)[:1000]},
                                         files=files)
                     if not ok and "method not found" in str(desc).lower():
-                        ok, desc, _ = _call(cfg, "sendDocument",
-                                            {"chat_id": cid,
-                                             "caption": text[:1000]},
-                                            files=files)
-                except Exception as exc:
-                    print(f"[notify] sendFile chat {cid}: exception {exc}")
-                    continue
-            print(f"[notify] sendFile chat {cid} ({label}) -> "
+                        with open(file_path, "rb") as fh2:
+                            files = {"file": (filename, fh2, mime)}
+                            ok, desc, _ = _call(cfg, "sendDocument",
+                                                {"chat_id": cid,
+                                                 "caption": (caption or text)[:1000]},
+                                                files=files)
+            except Exception as exc:
+                print(f"[notify] sendFile {filename} chat {cid}: exception {exc}")
+                continue
+            print(f"[notify] sendFile {filename} chat {cid} ({label}) -> "
                   f"{'OK' if ok else desc}")
             if ok:
-                file_ok, sent_to = True, cid
+                file_ok += 1
+                if not sent_to:
+                    sent_to = cid
                 break
-    else:
-        print("[notify] eitaa sendFile skipped: file missing")
+
+    if file_wanted == 0:
+        print("[notify] eitaa sendFile skipped: no file present")
 
     text_ok = False
     targets = [(sent_to, "working chat")] if sent_to else candidates
@@ -182,8 +202,8 @@ def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
     if sent_to:
         _save_state(cfg, {"eitaa_chat_id": sent_to})
         print(f"[notify] eitaa delivered to chat {sent_to} "
-              f"(remembered for next runs)")
-        return file_ok or text_ok
+              f"({file_ok}/{file_wanted} files + text; remembered for next runs)")
+        return bool(file_ok or text_ok)
 
     print(f"[notify] eitaa delivery FAILED for every candidate. {HINT}")
     return False
@@ -221,9 +241,15 @@ def send_email(cfg, text: str, file_paths) -> bool:
         return False
 
 
-def deliver(cfg, text: str, file_paths) -> None:
-    """Best-effort delivery over every configured channel, with a verdict."""
-    eitaa_ok = send_eitaa(cfg, text, file_paths[0] if file_paths else None)
+def deliver(cfg, text: str, file_paths, eitaa_files=None) -> None:
+    """Best-effort delivery over every configured channel, with a verdict.
+
+    ``eitaa_files`` is an optional list of ``(path, caption)`` for Eitaa;
+    when omitted, the first ``file_paths`` entry is sent alone.
+    """
+    if eitaa_files is None:
+        eitaa_files = [(file_paths[0], text)] if file_paths else []
+    eitaa_ok = send_eitaa(cfg, text, eitaa_files)
     mail_ok = send_email(cfg, text, file_paths)
     print(f"[deliver] verdict: eitaa={'OK' if eitaa_ok else 'FAILED'} | "
           f"email={'OK' if mail_ok else 'not configured / FAILED'}")

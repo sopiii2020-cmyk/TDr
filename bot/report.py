@@ -51,8 +51,12 @@ def _class_tag(proxy) -> str:
     return tag
 
 
-def write_reports(cfg, ranked, stats, geo=None) -> dict:
-    """Write results/top20.atpr, top20.txt, top50.txt (backup) and last_run.json."""
+def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
+    """Write results/top20.atpr, top20.txt, top50.txt (backup) and last_run.json.
+
+    When ``adsl_lists`` is passed it is also summarised inside last_run.json
+    (file names, counts, and the ranked servers per provider group).
+    """
     geo = geo or {}
     os.makedirs(cfg.out_dir, exist_ok=True)
     now = datetime.now(timezone.utc)
@@ -115,6 +119,7 @@ def write_reports(cfg, ranked, stats, geo=None) -> dict:
     payload = {
         "generated_at": now.isoformat(timespec="seconds"),
         "stats": stats,
+        "adsl_files": {},
         "proxies": [
             {
                 "rank": index,
@@ -134,6 +139,22 @@ def write_reports(cfg, ranked, stats, geo=None) -> dict:
             for index, (proxy, result) in enumerate(top, 1)
         ],
     }
+    if adsl_lists:
+        payload["adsl_files"] = {
+            label: {
+                "file": f"{stem}.atpr",
+                "providers": providers,
+                "count": len(entries),
+                "faketls": sum(1 for p, _ in entries if p.secret.emulate_tls),
+                "iran_hosted": sum(1 for p, _ in entries
+                                   if _country(p, geo) == "IR"),
+                "servers": [f"{p.server}:{p.port}" for p, _ in entries],
+            }
+            for label, stem, providers, entries in (
+                ("tci", "Adsl_1", "مخابرات (TCI)", adsl_lists.get("tci", [])),
+                ("mxat", "Adsl_2", "مکس‌نت / آسیانت", adsl_lists.get("mxat", [])),
+            )
+        }
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, ensure_ascii=False, indent=2)
 
@@ -157,6 +178,8 @@ def summary_text(cfg, ranked, stats, geo=None) -> str:
         f" | FakeTLS تأییدشده: {stats.get('faketls', 0)} "
         f"| داخل ایران: {stats.get('iran', 0)}",
         f"ترکیب ۲۰ برتر: {tls_in_top} پروکسی FakeTLS + {iran_in_top} سرور داخل ایران",
+        f"فایل‌های ویژه ADSL: Adsl_1.atpr (مخابرات) و Adsl_2.atpr "
+        f"(مکس‌نت و آسیانت) — هرکدام {cfg.top_n} پروکسی",
         f"بهترین پروکسی: ping={best.tcp_ms}ms delay={best.rtt_ms}ms "
         f"class={_class_tag(best_proxy)} country={_country(best_proxy, geo)}",
         "",
