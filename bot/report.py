@@ -62,6 +62,16 @@ def _country(proxy, geo) -> str:
     return (geo.get(proxy.dedupe_key) or {}).get("cc") or "-"
 
 
+def _delay_stats(entries) -> dict | None:
+    """min/avg/max measured handshake delay of a list (for last_run.json)."""
+    values = [e[1].latency_ms() for e in entries]
+    values = [v for v in values if v and v < 10 ** 9]
+    if not values:
+        return None
+    return {"min": min(values), "avg": round(sum(values) / len(values)),
+            "max": max(values)}
+
+
 def _class_tag(proxy) -> str:
     tag = proxy.secret.kind
     if proxy.secret.emulate_tls:
@@ -141,6 +151,8 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
                 "faketls": sum(1 for p, _ in entries if p.secret.emulate_tls),
                 "iran_hosted": sum(1 for p, _ in entries
                                    if _country(p, geo) == "IR"),
+                "delay_ms": _delay_stats(entries),
+                "ordered_by": "fastest-ping-first",
                 "servers": [f"{p.server}:{p.port}" for p, _ in entries],
             }
             for label, stem, providers, entries in (
@@ -174,7 +186,8 @@ def summary_text(cfg, ranked, stats, geo=None) -> str:
         "هم اکنون زنده‌اند (لینک‌ها با IP مستقیم و بدون DNS)",
         f"ترکیب ۲۰ برتر: {tls_in_top} پروکسی FakeTLS + {iran_in_top} سرور داخل ایران",
         f"فایل‌های ویژه ADSL: Adsl_1.atpr (مخابرات) و Adsl_2.atpr "
-        f"(مکس‌نت و آسیانت) — هرکدام {cfg.top_n} پروکسی",
+        f"(مکس‌نت و آسیانت) — هرکدام {cfg.top_n} پروکسی، مرتب بر اساس پینگ "
+        "واقعی (سریع‌ترین اول)",
         f"بهترین پروکسی: ping={best.tcp_ms}ms delay={best.rtt_ms}ms "
         f"class={_class_tag(best_proxy)} country={_country(best_proxy, geo)}",
         "",
@@ -189,6 +202,11 @@ def summary_text(cfg, ranked, stats, geo=None) -> str:
                  "(نسخه 7 به بعد). در ایتا یا نسخه‌های قدیمی تلگرام، FakeTLS "
                  "پشتیبانی نمی‌شود و همه پروکسی‌ها Unavailable نشان داده می‌شوند. "
                  "اگر یکی وصل نشد، مورد بعدی را امتحان کنید.")
+    lines.append("نکته دربارهٔ Unavailable اولیه: بعد از ایمپورت گروهی، تلگرام "
+                 "همهٔ پروکسی‌ها را تقریباً هم‌زمان با تایم‌اوت کوتاه چک می‌کند "
+                 "و روی ADSL ایران معمولاً اولش همه Unavailable می‌خوانند — ولی "
+                 "روی هر کد که بزنید وصل می‌شود و پینگش نمایش داده می‌شود. "
+                 "این خرابی لیست نیست؛ رفتار خود تلگرام است.")
     lines.append("پروکسی‌های FakeTLS و سرورهای داخل ایران از داخل ایران "
                  "بهترین شانس اتصال را دارند. لیست پشتیبان در ریپو: results/top50.txt")
     lines.append(f"زمان: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")

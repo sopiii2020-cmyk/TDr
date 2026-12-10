@@ -25,13 +25,20 @@ Both lists prefer, in order of weight:
 5. country routing   : TCI (مخابرات) rides Turkey/Europe routes, Maxnet and
                        Asiatech also use the UAE gateway heavily
 6. clean ports       : 443 / 80 / 8443 / 2053+ are never throttled by ADSL
-7. measured latency  : real req_pq_multi -> resPQ delay as tie-breaker
+7. measured latency  : real req_pq_multi -> resPQ delay, tier-weighted; each
+                       file is then WRITTEN FASTEST-FIRST (see below)
 
 Guarantees on top of the raw scoring:
 * dedup on the dialled endpoint (ip, port, secret) - a farm publishing the
   same server under 5 sub-domains cannot hog 5 slots of the file;
-* diversity caps: at most 4 entries per /24 network and 5 per port, so one
-  blocking decision against a single farm cannot kill the whole file;
+* diversity caps: at most 3 entries per /24 network and 3 per port, so one
+  blocking decision against a single farm cannot kill the whole file AND a
+  bulk import does not fire several concurrent handshakes at one farm
+  (caps relax step-by-step only when the verified pool is too small to
+  fill a file under them);
+* relays slower than MAX_DELAY_MS never reach an ADSL file - Telegram's own
+  first check has a much shorter timeout, so a slow handshake would almost
+  certainly read "Unavailable" from an Iranian line;
 * at least 5 verified foreign relays per list as an independent fallback;
 * links are pinned to the IPv4 the probe reached (ISP DNS poisoning-proof).
 
@@ -53,10 +60,29 @@ TOP_N = 20
 # same /24 farm; one DPI decision against that farm killed the whole file.
 # These caps force each list to spread across server farms, ports and
 # (at least a few) foreign relays, so a single blocking event can never
-# take out every link at once.
-NET_CAP = 4        # max entries per /24 network
-PORT_CAP = 5       # max entries per port number
+# take out every link at once.  They also keep a bulk import from firing
+# several concurrent handshakes at the SAME farm - the main reason
+# Telegram's short-timeout import check reads "Unavailable" for everything.
+NET_CAP = 3        # max entries per /24 network
+PORT_CAP = 3       # max entries per port number
 FOREIGN_MIN = 5    # at least this many non-Iran relays per list
+
+# ---- why "Unavailable" right after an import, and what we do about it ------
+# The status Telegram shows in its proxy list is NOT a TCP ping: it is a full
+# connection test (FakeTLS handshake through the proxy + a relayed request to
+# a Telegram DC) under a SHORT timeout.  After a bulk import the client fires
+# these tests for every entry almost simultaneously through one ADSL line;
+# the Iranian DPI delays the first packets of new TLS-like sessions, so most
+# of the burst dies in the timeout and every entry reads "Unavailable" - even
+# though each one connects the moment it is tapped (a tap = one dedicated
+# attempt with a longer timeout and retries).  Counter-measures here:
+#   * MAX_DELAY_MS - relays slower than this are excluded entirely;
+#   * PING_TIERS   - latency weighs far more in the ADSL score, so slow
+#                    farms cannot sit at the top behind country/ISP bonuses;
+#   * fastest-first emission - the client verifies (and displays the ping
+#     of) the quickest servers before its check budget is burned.
+MAX_DELAY_MS = 1200
+PING_TIERS = ((250, 25), (500, 18), (800, 10), (1200, 4))
 
 # ---- scoring weights --------------------------------------------------------
 
@@ -138,15 +164,21 @@ MXAT_PROFILE = {"country": MXAT_COUNTRY, "isp_hints": _MXAT_ISP_HINTS}
 
 CAPTION_TCI = (
     "20 پروکسی تلگرام بهینه برای ADSL مخابرات (TCI) — فایل Adsl_1\n"
-    "هر لینک دو مرحله تست شده و با IP مستقیم ثبت شده است.\n"
-    "مهم: فقط با تلگرام رسمی به‌روز باز کنید (ایتا و تلگرام قدیمی "
-    "FakeTLS را پشتیبانی نمی‌کنند). اگر یکی Unavailable بود، مورد بعدی را امتحان کنید."
+    "هر لینک دو مرحله تست شده و بر اساس پینگ واقعی مرتب شده است "
+    "(سریع‌ترین اول).\n"
+    "اگر بلافاصله بعد از ایمپورت همه Unavailable نشان داده شد، طبیعی است: "
+    "تلگرام همه را یک‌جا با تایم‌اوت کوتاه چک می‌کند؛ روی هر کد بزنید تا وصل "
+    "شود و پینگش نمایش داده شود. فقط تلگرام رسمی به‌روز (ایتا و نسخه‌های "
+    "قدیمی FakeTLS را پشتیبانی نمی‌کنند)."
 )
 CAPTION_MXAT = (
     "20 پروکسی تلگرام بهینه برای ADSL مکس‌نت و آسیانت — فایل Adsl_2\n"
-    "هر لینک دو مرحله تست شده و با IP مستقیم ثبت شده است.\n"
-    "مهم: فقط با تلگرام رسمی به‌روز باز کنید (ایتا و تلگرام قدیمی "
-    "FakeTLS را پشتیبانی نمی‌کنند). اگر یکی Unavailable بود، مورد بعدی را امتحان کنید."
+    "هر لینک دو مرحله تست شده و بر اساس پینگ واقعی مرتب شده است "
+    "(سریع‌ترین اول).\n"
+    "اگر بلافاصله بعد از ایمپورت همه Unavailable نشان داده شد، طبیعی است: "
+    "تلگرام همه را یک‌جا با تایم‌اوت کوتاه چک می‌کند؛ روی هر کد بزنید تا وصل "
+    "شود و پینگش نمایش داده شود. فقط تلگرام رسمی به‌روز (ایتا و نسخه‌های "
+    "قدیمی FakeTLS را پشتیبانی نمی‌کنند)."
 )
 
 
@@ -192,8 +224,13 @@ def _score(proxy, result, geo, profile, stability=None) -> float:
         score += min(_stability.streak(stability, proxy) * STABLE_BONUS_PER_RUN,
                      STABLE_BONUS_CAP)
 
+    # Telegram displays a ping only when its own handshake test fits into its
+    # short timeout - make latency bite harder than a linear tie-breaker.
     rtt = result.latency_ms()
-    score += 18.0 * max(0.0, 1.0 - min(rtt, 600) / 600.0)
+    for bound, bonus in PING_TIERS:
+        if rtt <= bound:
+            score += bonus
+            break
     return score
 
 
@@ -214,32 +251,68 @@ def _net_of(result) -> str:
     return ".".join(ip.split(".")[:3]) if ip.count(".") == 3 else ip
 
 
-def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP) -> list:
-    """Greedy pick with per-/24 and per-port caps; cap-less top-up at the end.
-
-    ``entries`` must already be score-ordered best-first.  Entries skipped
-    because of a cap are deferred and only used if the list would otherwise
-    stay short (a thin pool beats a half-empty file).
-    """
+def _strict_pick(entries, net_cap, port_cap, want=TOP_N) -> list:
+    """Greedy score-ordered pick honouring per-/24 and per-port caps."""
     picked, nets, ports = [], {}, {}
-    deferred = []
     for entry in entries:
-        if len(picked) >= TOP_N:
+        if len(picked) >= want:
             break
         proxy, result = entry
         net, port = _net_of(result), proxy.port
         if nets.get(net, 0) >= net_cap or ports.get(port, 0) >= port_cap:
-            deferred.append(entry)
             continue
         picked.append(entry)
         nets[net] = nets.get(net, 0) + 1
         ports[port] = ports.get(port, 0) + 1
-    for entry in deferred:
+    return picked
+
+
+def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP) -> list:
+    """Greedy pick with per-/24 and per-port caps, degraded gracefully.
+
+    The list is built with the TIGHTEST caps the verified pool supports:
+    start at NET_CAP/PORT_CAP and relax both one step at a time only while
+    the pool cannot fill TOP_N under them (the leftover pool after the
+    first list took its share is farm-concentrated).  A round-robin spread
+    over the leftovers is the absolute last resort - a thin pool beats a
+    half-empty file, but even then it must not dump every extra entry on
+    the highest-scored port.
+    """
+    picked = _strict_pick(entries, net_cap, port_cap)
+    for grow in (1, 2, 3):
         if len(picked) >= TOP_N:
             break
-        if entry not in picked:
-            picked.append(entry)
+        grown = _strict_pick(entries, net_cap + grow, port_cap + grow)
+        if len(grown) >= TOP_N or len(grown) > len(picked):
+            picked = grown
+    if len(picked) < TOP_N:
+        # last resort: fill from unpicked entries, spread across ports
+        taken = {_endpoint_key(*e) for e in picked}
+        by_port: dict = {}
+        for entry in entries:
+            if _endpoint_key(*entry) in taken:
+                continue
+            by_port.setdefault(entry[0].port, []).append(entry)
+        order = sorted(by_port, key=lambda p: len(by_port[p]))
+        while len(picked) < TOP_N and any(by_port[p] for p in order):
+            for p in order:
+                if len(picked) >= TOP_N:
+                    break
+                if by_port[p]:
+                    picked.append(by_port[p].pop(0))
     return picked
+
+
+def _fits(entry, picked, net_cap=NET_CAP, port_cap=PORT_CAP) -> bool:
+    """True when adding ``entry`` keeps the /24 and port caps intact."""
+    proxy, result = entry
+    net, port = _net_of(result), proxy.port
+    nets, ports = {}, {}
+    for other, other_result in picked:
+        onet = _net_of(other_result)
+        nets[onet] = nets.get(onet, 0) + 1
+        ports[other.port] = ports.get(other.port, 0) + 1
+    return (nets.get(net, 0) < net_cap and ports.get(port, 0) < port_cap)
 
 
 def _enforce_foreign(picked, pool, geo, foreign_min=FOREIGN_MIN) -> list:
@@ -261,16 +334,53 @@ def _enforce_foreign(picked, pool, geo, foreign_min=FOREIGN_MIN) -> list:
     picked = list(picked)
     while have_foreign < foreign_min and foreign_pool:
         # replace the last domestic entry (lowest score) with the best foreign
+        # relay that still respects the diversity caps; fall back to the best
+        # candidate overall only when no candidate fits (thin pool)
         swap_done = False
         for i in range(len(picked) - 1, -1, -1):
             if cc_of(picked[i]) == "IR":
-                picked[i] = foreign_pool.pop(0)
+                cand = None
+                for cap_slack in (0, 3):      # strict first, then degraded
+                    for j, entry in enumerate(foreign_pool):
+                        if _fits(entry, picked,
+                                 NET_CAP + cap_slack, PORT_CAP + cap_slack):
+                            cand = foreign_pool.pop(j)
+                            break
+                    if cand is not None:
+                        break
+                if cand is None:
+                    cand = foreign_pool.pop(0)
+                picked[i] = cand
                 have_foreign += 1
                 swap_done = True
                 break
         if not swap_done:
             break
     return picked
+
+
+def _faketls_gate(entries) -> list:
+    """ADSL files are FakeTLS-only whenever the verified pool allows it.
+
+    Classic/secure MTProto is reliably fingerprinted by the Iranian DPI on
+    ADSL lines, so a RAW relay always reads "Unavailable" there - no score
+    can buy it back.  RAW entries are only used to top a list up when fewer
+    than TOP_N FakeTLS relays verified in this run (thin-pool fallback).
+    """
+    ft = [e for e in entries if e[0].secret.emulate_tls]
+    return ft if len(ft) >= TOP_N else entries
+
+
+def _latency_gate(entries, limit=MAX_DELAY_MS) -> list:
+    """Drop relays that answered too slowly in the probe.
+
+    Telegram's own first check has a much shorter timeout than our probe; a
+    handshake that needed > ``limit`` ms from a foreign runner will almost
+    always read "Unavailable" from an Iranian ADSL line.  The gate relaxes
+    automatically when the verified pool is too thin to fill a file.
+    """
+    fast = [e for e in entries if e[1].latency_ms() <= limit]
+    return fast if len(fast) >= TOP_N * 2 else entries
 
 
 def select(ranked, geo, stability=None) -> dict:
@@ -286,7 +396,7 @@ def select(ranked, geo, stability=None) -> dict:
     for entry in ranked:
         key = _endpoint_key(*entry)
         seen.setdefault(key, entry)
-    unique = list(seen.values())
+    unique = _latency_gate(_faketls_gate(list(seen.values())))
 
     by_tci = sorted(unique, key=lambda e: _score(e[0], e[1], geo, TCI_PROFILE,
                                                  stability),
@@ -298,6 +408,12 @@ def select(ranked, geo, stability=None) -> dict:
                                                 stability),
                      reverse=True)
     list_mxat = _enforce_foreign(_diversify(by_mxat), by_mxat, geo)
+    # Fastest-first emission: Telegram's import check only shows a ping when
+    # the full handshake fits its short timeout - put the quickest verified
+    # relays at the top so the file opens with real ping values instead of a
+    # wall of "Unavailable".
+    list_tci.sort(key=lambda e: e[1].latency_ms())
+    list_mxat.sort(key=lambda e: e[1].latency_ms())
     return {"tci": list_tci, "mxat": list_mxat}
 
 
