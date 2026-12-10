@@ -227,7 +227,9 @@ async def _session(reader, writer, key16: bytes, padded: bool, emulate_tls: bool
         records = []
         for _ in range(3):
             records.append(await _read_tls_record(reader))
-        _check_server_hello(records, key16, digest)
+        # records is [(header, payload) x3]; the checker wants the flat list
+        _check_server_hello([part for rec in records for part in rec],
+                            key16, digest)
         result.level = "tls"
 
     # ---- obfuscated transport + req_pq_multi -------------------------------

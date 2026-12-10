@@ -29,6 +29,7 @@ class Config:
     deadline_seconds: int = _env_int("DEADLINE_SECONDS", 900)
     dc_id: int = _env_int("DC_ID", 2)
     top_n: int = _env_int("TOP_N", 20)
+    top_backup_n: int = _env_int("TOP_BACKUP_N", 50)
 
     # --- output --------------------------------------------------------------
     out_dir: str = os.getenv("OUT_DIR", "results")

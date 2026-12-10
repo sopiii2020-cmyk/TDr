@@ -13,6 +13,7 @@ import sys
 import time
 
 from .config import Config
+from .geoip import enrich
 from .notify import deliver
 from .probe import probe_all
 from .report import rank, summary_text, write_reports
@@ -79,9 +80,19 @@ def main(argv=None) -> int:
             stats["tcp"] += 1
         else:
             stats["failed"] += 1
+    stats["faketls"] = sum(1 for p, r in pairs
+                           if r.level in ("dc", "tls") and p.secret.emulate_tls)
 
-    ranked = rank(pairs, cfg.top_n)
-    paths = write_reports(cfg, ranked, stats)
+    # ---- GeoIP enrichment: tag proxies hosted in Iran -----------------------
+    try:
+        geo = enrich(pairs)
+    except Exception as exc:
+        print(f"[geo] enrichment failed, continuing without it: {exc}")
+        geo = {}
+    stats["iran"] = sum(1 for v in geo.values() if v.get("cc") == "IR")
+
+    ranked = rank(pairs, geo)
+    paths = write_reports(cfg, ranked, stats, geo)
     stats["duration_s"] = round(time.monotonic() - started, 1)
 
     print("[main] ---- summary ----")
@@ -92,11 +103,11 @@ def main(argv=None) -> int:
         print(f"[main] #{index:2d} ping={result.tcp_ms}ms delay={result.rtt_ms}ms "
               f"level={result.level} {proxy.server}:{proxy.port}")
 
-    text = summary_text(cfg, ranked, stats)
+    text = summary_text(cfg, ranked, stats, geo)
     if args.skip_notify:
         print("[notify] skipped (--skip-notify)")
     else:
-        deliver(cfg, text, [paths["atpr"], paths["txt"]])
+        deliver(cfg, text, [paths["atpr"], paths["txt"], paths["backup"]])
     print("[main] done")
     return 0
 
