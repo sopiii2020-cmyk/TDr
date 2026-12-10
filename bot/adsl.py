@@ -34,9 +34,8 @@ every entry is still a real, verified MTProto proxy from the same test run.
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
 
-from .report import _class_tag, _country, proxy_link
+from .report import proxy_link
 
 TOP_N = 20
 
@@ -186,50 +185,29 @@ def select(ranked, geo) -> dict:
     return {"tci": list_tci, "mxat": list_mxat}
 
 
-def _write_set(cfg, entries, geo, stem: str, title: str, now: str, stats) -> str:
-    """Write ``<stem>.atpr`` + ``<stem>.txt``; return the atpr path."""
-    atpr_path = os.path.join(cfg.out_dir, stem + ".atpr")
-    with open(atpr_path, "w", encoding="utf-8") as fh:
-        for proxy, _ in entries:
-            fh.write(proxy_link(proxy) + "\n")
+def _write_set(cfg, entries, stem: str) -> str:
+    """Write ``<stem>.atpr`` + ``<stem>.txt``; return the atpr path.
 
-    tls = sum(1 for p, _ in entries if p.secret.emulate_tls)
-    iran = sum(1 for p, _ in entries if _country(p, geo) == "IR")
-    lines = [
-        f"{title} — فایل {stem}.atpr",
-        f"زمان گزارش: {now}",
-        f"تعداد: {len(entries)} | FakeTLS: {tls} | سرور داخل ایران: {iran}",
-        f"تست این اجرا: {stats['tested']} پروکسی | تأیید دیتاسنتر: {stats['dc']}",
-        "",
-    ]
-    for index, (proxy, result) in enumerate(entries, 1):
-        ping = result.tcp_ms if result.tcp_ms is not None else "-"
-        delay = result.rtt_ms if result.rtt_ms is not None else "-"
-        lines.append(f"{index}. ping={ping}ms delay={delay}ms "
-                     f"class={_class_tag(proxy)} country={_country(proxy, geo)}")
-        lines.append(f"   {proxy_link(proxy)}")
-    lines.append("")
-    lines.append("نکته: اگر یکی در تلگرام Unavailable بود، مورد بعدی را امتحان "
-                 "کنید؛ موارد FakeTLS و داخل ایران بیشترین شانس اتصال روی ADSL "
-                 "را دارند.")
+    Both files contain ONLY the tg://proxy links, one per line, nothing
+    else - the .txt is meant for select-all -> copy -> paste into Telegram,
+    so any header, numbering or note would break the paste.  Run details
+    (ping/delay per proxy) live in last_run.json and the Eitaa message.
+    """
+    atpr_path = os.path.join(cfg.out_dir, stem + ".atpr")
     txt_path = os.path.join(cfg.out_dir, stem + ".txt")
-    with open(txt_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines))
+    for path in (atpr_path, txt_path):
+        with open(path, "w", encoding="utf-8") as fh:
+            for proxy, _ in entries:
+                fh.write(proxy_link(proxy) + "\n")
     return atpr_path
 
 
-def write_files(cfg, lists, geo, stats) -> dict:
+def write_files(cfg, lists) -> dict:
     """Write Adsl_1 / Adsl_2 artefacts; return their paths."""
     os.makedirs(cfg.out_dir, exist_ok=True)
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    tci, mxat = lists["tci"], lists["mxat"]
     return {
-        "tci_atpr": _write_set(cfg, tci, geo, "Adsl_1",
-                               f"{len(tci)} پروکسی بهینه برای ADSL مخابرات (TCI)",
-                               now, stats),
+        "tci_atpr": _write_set(cfg, lists["tci"], "Adsl_1"),
         "tci_txt": os.path.join(cfg.out_dir, "Adsl_1.txt"),
-        "mxat_atpr": _write_set(cfg, mxat, geo, "Adsl_2",
-                                f"{len(mxat)} پروکسی بهینه برای ADSL مکس‌نت و آسیانت",
-                                now, stats),
+        "mxat_atpr": _write_set(cfg, lists["mxat"], "Adsl_2"),
         "mxat_txt": os.path.join(cfg.out_dir, "Adsl_2.txt"),
     }

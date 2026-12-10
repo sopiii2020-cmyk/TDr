@@ -63,8 +63,6 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
 
     top = ranked[:cfg.top_n]
     backup = ranked[:cfg.top_backup_n]
-    tls_in_top = sum(1 for p, _ in top if p.secret.emulate_tls)
-    iran_in_top = sum(1 for p, _ in top if _country(p, geo) == "IR")
 
     # ------------------------------------------------ .atpr : one link per line
     atpr_path = os.path.join(cfg.out_dir, "top20.atpr")
@@ -72,47 +70,21 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
         for proxy, _ in top:
             fh.write(proxy_link(proxy) + "\n")
 
-    # ------------------------------------------------ .txt : human-readable list
+    # ------------------------------------------------ .txt : copy-friendly list
+    # The .txt files are made for select-all -> copy -> paste into Telegram,
+    # so they contain ONLY the tg://proxy links, nothing else (no header,
+    # no numbering, no notes).  Per-proxy ping/delay/class details live in
+    # last_run.json; run summary goes to the Eitaa / e-mail message text.
     txt_path = os.path.join(cfg.out_dir, "top20.txt")
-    lines = [
-        "20 پروکسی برتر MTProto برای تلگرام (بهینه برای اینترنت ایران)",
-        f"زمان گزارش: {now.strftime('%Y-%m-%d %H:%M UTC')}",
-        f"تست شده: {stats['tested']} | تأیید با دیتاسنتر تلگرام: {stats['dc']} "
-        f"| FakeTLS تأییدشده: {stats.get('faketls', 0)} | فقط TCP: {stats['tcp']} "
-        f"| داخل ایران: {stats.get('iran', 0)}",
-        f"در ۲۰ برتر: {tls_in_top} پروکسی FakeTLS (مقاوم به فیلترینگ) و "
-        f"{iran_in_top} سرور داخل ایران",
-        "",
-    ]
-    for index, (proxy, result) in enumerate(top, 1):
-        ping = result.tcp_ms if result.tcp_ms is not None else "-"
-        delay = result.rtt_ms if result.rtt_ms is not None else "-"
-        lines.append(f"{index}. ping={ping}ms delay={delay}ms "
-                     f"class={_class_tag(proxy)} country={_country(proxy, geo)} "
-                     f"src={proxy.source}")
-        lines.append(f"   {proxy_link(proxy)}")
-    lines.append("")
-    lines.append("نکته: پروکسی‌های class=faketls+TLS و country=IR از داخل ایران "
-                 "بهترین شانس اتصال را دارند؛ اگر یکی Unavailable بود، مورد بعدی "
-                 "را امتحان کنید یا از لیست پشتیبان (top50.txt) استفاده کنید.")
     with open(txt_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines))
+        for proxy, _ in top:
+            fh.write(proxy_link(proxy) + "\n")
 
     # ------------------------------------------------ backup list for the user
     backup_path = os.path.join(cfg.out_dir, "top50.txt")
-    blines = [
-        f"لیست پشتیبان {cfg.top_backup_n} پروکسی (وقتی ۲۰ تا اول کار نکردند)",
-        f"زمان گزارش: {now.strftime('%Y-%m-%d %H:%M UTC')}",
-        "",
-    ]
-    for index, (proxy, result) in enumerate(backup, 1):
-        ping = result.tcp_ms if result.tcp_ms is not None else "-"
-        delay = result.rtt_ms if result.rtt_ms is not None else "-"
-        blines.append(f"{index}. ping={ping}ms delay={delay}ms "
-                      f"class={_class_tag(proxy)} country={_country(proxy, geo)}")
-        blines.append(f"   {proxy_link(proxy)}")
     with open(backup_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(blines))
+        for proxy, _ in backup:
+            fh.write(proxy_link(proxy) + "\n")
 
     # ------------------------------------------------ .json : machine readable
     json_path = os.path.join(cfg.out_dir, "last_run.json")

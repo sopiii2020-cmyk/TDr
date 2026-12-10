@@ -102,7 +102,7 @@ def main(argv=None) -> int:
         adsl_lists = adsl.select(ranked, geo)
         stats["adsl_tci"] = len(adsl_lists["tci"])
         stats["adsl_mxat"] = len(adsl_lists["mxat"])
-        adsl_paths = adsl.write_files(cfg, adsl_lists, geo, stats)
+        adsl_paths = adsl.write_files(cfg, adsl_lists)
     except Exception as exc:
         print(f"[adsl] selection failed, continuing without Adsl files: {exc}")
 
