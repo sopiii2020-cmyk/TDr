@@ -25,6 +25,7 @@ import asyncio
 import hashlib
 import hmac
 import os
+import socket
 import struct
 import time
 from dataclasses import dataclass
@@ -140,6 +141,7 @@ class ProbeResult:
     error: str | None = None
     tcp_ms: int | None = None    # TCP connect latency ("ping")
     rtt_ms: int | None = None    # req_pq_multi -> resPQ round trip ("delay")
+    ip: str | None = None        # IPv4 address the connection actually reached
 
     @property
     def verified(self) -> bool:
@@ -183,14 +185,19 @@ async def probe(host: str, port: int, key16: bytes, *, padded: bool,
     result = ProbeResult()
     start = time.monotonic()
     try:
+        # AF_INET on purpose: the IPv4 we actually reached is what the
+        # emitted link will pin (immune to ISP DNS poisoning inside Iran).
         reader, writer = await asyncio.wait_for(
-            asyncio.open_connection(host, port), timeout)
+            asyncio.open_connection(host, port, family=socket.AF_INET), timeout)
     except asyncio.TimeoutError:
         result.error = "tcp:timeout"
         return result
     except OSError as exc:
         result.error = "tcp:" + type(exc).__name__
         return result
+    peer = writer.get_extra_info("peername")
+    if peer:
+        result.ip = peer[0]
     result.level = "tcp"
     result.tcp_ms = round((time.monotonic() - start) * 1000)
     try:

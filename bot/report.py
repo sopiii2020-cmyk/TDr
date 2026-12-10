@@ -15,28 +15,46 @@ import json
 import os
 from datetime import datetime, timezone
 
+from . import stability as _stability
+
 _LEVEL_ORDER = {"dc": 0, "tls": 1, "tcp": 2, "none": 3}
 _KIND_ORDER = {"faketls": 0, "secure": 1, "classic": 2}
 
 
-def rank(pairs, geo=None) -> list:
-    """Return every working proxy sorted best-first (caller slices top-N)."""
+def rank(pairs, geo=None, stability=None) -> list:
+    """Return every working proxy sorted best-first (caller slices top-N).
+
+    ``stability`` is the map from stability.load / stability.update; proxies
+    that survived several consecutive runs are preferred inside the same
+    proof class, so one-shot flappers sink below proven survivors.
+    """
     geo = geo or {}
+    stability = stability or {}
 
     def sort_key(entry):
         proxy, result = entry
         country = (geo.get(proxy.dedupe_key) or {}).get("cc")
+        streak = _stability.streak(stability, proxy) if stability else 0
         return (_LEVEL_ORDER.get(result.level, 9),
                 _KIND_ORDER.get(proxy.secret.kind, 8),
                 0 if country == "IR" else 1,
+                -streak,
                 result.latency_ms(),
                 result.tcp_ms if result.tcp_ms is not None else 10 ** 9)
 
     return sorted([e for e in pairs if e[1].level != "none"], key=sort_key)
 
 
-def proxy_link(proxy) -> str:
-    return (f"tg://proxy?server={proxy.server}&port={proxy.port}"
+def proxy_link(proxy, ip: str | None = None) -> str:
+    """tg://proxy link, pinned to the IPv4 the probe actually reached.
+
+    Publishing the verified IP instead of the source domain protects the
+    link against Iranian ISP DNS poisoning / hijacking of small domains -
+    the FakeTLS SNI still travels inside the secret, so nothing else
+    changes for the client or the server.
+    """
+    host = ip or proxy.server
+    return (f"tg://proxy?server={host}&port={proxy.port}"
             f"&secret={proxy.secret.hex()}")
 
 
@@ -65,10 +83,12 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
     backup = ranked[:cfg.top_backup_n]
 
     # ------------------------------------------------ .atpr : one link per line
+    # Links are pinned to the verified IPv4 (result.ip), not the source
+    # domain, so ISP-level DNS poisoning cannot break them.
     atpr_path = os.path.join(cfg.out_dir, "top20.atpr")
     with open(atpr_path, "w", encoding="utf-8") as fh:
-        for proxy, _ in top:
-            fh.write(proxy_link(proxy) + "\n")
+        for proxy, result in top:
+            fh.write(proxy_link(proxy, result.ip) + "\n")
 
     # ------------------------------------------------ .txt : copy-friendly list
     # The .txt files are made for select-all -> copy -> paste into Telegram,
@@ -77,14 +97,14 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
     # last_run.json; run summary goes to the Eitaa / e-mail message text.
     txt_path = os.path.join(cfg.out_dir, "top20.txt")
     with open(txt_path, "w", encoding="utf-8") as fh:
-        for proxy, _ in top:
-            fh.write(proxy_link(proxy) + "\n")
+        for proxy, result in top:
+            fh.write(proxy_link(proxy, result.ip) + "\n")
 
     # ------------------------------------------------ backup list for the user
     backup_path = os.path.join(cfg.out_dir, "top50.txt")
     with open(backup_path, "w", encoding="utf-8") as fh:
-        for proxy, _ in backup:
-            fh.write(proxy_link(proxy) + "\n")
+        for proxy, result in backup:
+            fh.write(proxy_link(proxy, result.ip) + "\n")
 
     # ------------------------------------------------ .json : machine readable
     json_path = os.path.join(cfg.out_dir, "last_run.json")
@@ -96,6 +116,7 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
             {
                 "rank": index,
                 "server": proxy.server,
+                "ip": result.ip,
                 "port": proxy.port,
                 "secret": proxy.secret.hex(),
                 "kind": proxy.secret.kind,
@@ -106,7 +127,7 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
                 "level": result.level,
                 "ping_ms": result.tcp_ms,
                 "delay_ms": result.rtt_ms,
-                "link": proxy_link(proxy),
+                "link": proxy_link(proxy, result.ip),
             }
             for index, (proxy, result) in enumerate(top, 1)
         ],
@@ -149,6 +170,8 @@ def summary_text(cfg, ranked, stats, geo=None) -> str:
         f"تست شده: {stats['tested']} | تأیید با دیتاسنتر: {stats['dc']}"
         f" | FakeTLS تأییدشده: {stats.get('faketls', 0)} "
         f"| داخل ایران: {stats.get('iran', 0)}",
+        f"تست دومرحله‌ای قبل از ارسال: {stats.get('reverified', 0)} پروکسی "
+        "هم اکنون زنده‌اند (لینک‌ها با IP مستقیم و بدون DNS)",
         f"ترکیب ۲۰ برتر: {tls_in_top} پروکسی FakeTLS + {iran_in_top} سرور داخل ایران",
         f"فایل‌های ویژه ADSL: Adsl_1.atpr (مخابرات) و Adsl_2.atpr "
         f"(مکس‌نت و آسیانت) — هرکدام {cfg.top_n} پروکسی",
@@ -160,8 +183,12 @@ def summary_text(cfg, ranked, stats, geo=None) -> str:
     for index, (proxy, result) in enumerate(top[:5], 1):
         lines.append(f"{index}) ping={result.tcp_ms}ms delay={result.rtt_ms}ms "
                      f"{_class_tag(proxy)} {_country(proxy, geo)}"
-                     f" -> {proxy.server}:{proxy.port}")
+                     f" -> {result.ip or proxy.server}:{proxy.port}")
     lines.append("")
+    lines.append("راهنمای مهم: لینک‌ها را فقط در تلگرام رسمی به‌روز باز کنید "
+                 "(نسخه 7 به بعد). در ایتا یا نسخه‌های قدیمی تلگرام، FakeTLS "
+                 "پشتیبانی نمی‌شود و همه پروکسی‌ها Unavailable نشان داده می‌شوند. "
+                 "اگر یکی وصل نشد، مورد بعدی را امتحان کنید.")
     lines.append("پروکسی‌های FakeTLS و سرورهای داخل ایران از داخل ایران "
                  "بهترین شانس اتصال را دارند. لیست پشتیبان در ریپو: results/top50.txt")
     lines.append(f"زمان: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}")

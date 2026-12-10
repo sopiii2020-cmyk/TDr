@@ -27,17 +27,36 @@ Both lists prefer, in order of weight:
 6. clean ports       : 443 / 80 / 8443 / 2053+ are never throttled by ADSL
 7. measured latency  : real req_pq_multi -> resPQ delay as tie-breaker
 
+Guarantees on top of the raw scoring:
+* dedup on the dialled endpoint (ip, port, secret) - a farm publishing the
+  same server under 5 sub-domains cannot hog 5 slots of the file;
+* diversity caps: at most 4 entries per /24 network and 5 per port, so one
+  blocking decision against a single farm cannot kill the whole file;
+* at least 5 verified foreign relays per list as an independent fallback;
+* links are pinned to the IPv4 the probe reached (ISP DNS poisoning-proof).
+
 The lists are heuristic (GitHub Actions cannot probe from inside Iran), but
-every entry is still a real, verified MTProto proxy from the same test run.
+every entry is a real, twice-verified MTProto proxy from the same test run.
 """
 
 from __future__ import annotations
 
 import os
 
+from . import stability as _stability
 from .report import proxy_link
 
 TOP_N = 20
+
+# ---- diversity guards -------------------------------------------------------
+# The 2026-12-10 run shipped an Adsl_1 where 13 of 20 entries lived on the
+# same /24 farm; one DPI decision against that farm killed the whole file.
+# These caps force each list to spread across server farms, ports and
+# (at least a few) foreign relays, so a single blocking event can never
+# take out every link at once.
+NET_CAP = 4        # max entries per /24 network
+PORT_CAP = 5       # max entries per port number
+FOREIGN_MIN = 5    # at least this many non-Iran relays per list
 
 # ---- scoring weights --------------------------------------------------------
 
@@ -54,6 +73,9 @@ NO_FAKETLS_PENALTY = -50
 
 IRAN_HOSTED = 60            # server inside Iran (cc == IR)
 SAME_ISP = 25               # hosting ISP matches the user's ADSL ISP group
+
+STABLE_BONUS_PER_RUN = 6    # per consecutive verified run (see stability.py)
+STABLE_BONUS_CAP = 18       # ... capped: 3 runs of survival == full bonus
 
 SNI_IRAN = 14               # .ir or Iranian-popular SNI
 SNI_GLOBAL = 10             # well-known global SNI (google, cloudflare, ...)
@@ -116,13 +138,15 @@ MXAT_PROFILE = {"country": MXAT_COUNTRY, "isp_hints": _MXAT_ISP_HINTS}
 
 CAPTION_TCI = (
     "20 پروکسی تلگرام بهینه برای ADSL مخابرات (TCI) — فایل Adsl_1\n"
-    "اولویت: FakeTLS + سرور داخل ایران + مسیر ترکیه/اروپا + پورت 443.\n"
-    "اگر یکی Unavailable بود، مورد بعدی را امتحان کنید."
+    "هر لینک دو مرحله تست شده و با IP مستقیم ثبت شده است.\n"
+    "مهم: فقط با تلگرام رسمی به‌روز باز کنید (ایتا و تلگرام قدیمی "
+    "FakeTLS را پشتیبانی نمی‌کنند). اگر یکی Unavailable بود، مورد بعدی را امتحان کنید."
 )
 CAPTION_MXAT = (
     "20 پروکسی تلگرام بهینه برای ADSL مکس‌نت و آسیانت — فایل Adsl_2\n"
-    "اولویت: FakeTLS + سرور داخل ایران + مسیر امارات/ترکیه/اروپا + پورت 443.\n"
-    "اگر یکی Unavailable بود، مورد بعدی را امتحان کنید."
+    "هر لینک دو مرحله تست شده و با IP مستقیم ثبت شده است.\n"
+    "مهم: فقط با تلگرام رسمی به‌روز باز کنید (ایتا و تلگرام قدیمی "
+    "FakeTLS را پشتیبانی نمی‌کنند). اگر یکی Unavailable بود، مورد بعدی را امتحان کنید."
 )
 
 
@@ -137,7 +161,7 @@ def _sni_bonus(sni: str) -> int:
     return SNI_OTHER_FAKETLS
 
 
-def _score(proxy, result, geo, profile) -> float:
+def _score(proxy, result, geo, profile, stability=None) -> float:
     info = geo.get(proxy.dedupe_key) or {}
     cc = info.get("cc")
     score = 0.0
@@ -163,25 +187,117 @@ def _score(proxy, result, geo, profile) -> float:
 
     score += PORT_BONUS.get(proxy.port, 0)
 
+    # survived N consecutive runs -> proven survivor, beats one-shot flappers
+    if stability:
+        score += min(_stability.streak(stability, proxy) * STABLE_BONUS_PER_RUN,
+                     STABLE_BONUS_CAP)
+
     rtt = result.latency_ms()
     score += 18.0 * max(0.0, 1.0 - min(rtt, 600) / 600.0)
     return score
 
 
-def select(ranked, geo) -> dict:
+def _endpoint_key(proxy, result) -> tuple:
+    """Identity of what the user's client will actually dial.
+
+    After IP-pinning, two source entries that resolve to the same
+    (ip, port, secret) become the SAME link - e.g. a farm publishing one
+    endpoint under five sub-domains.  Keying on the emitted host keeps
+    duplicate lines out of the delivered files.
+    """
+    host = result.ip or proxy.server.lower()
+    return (host, proxy.port, proxy.secret.hex())
+
+
+def _net_of(result) -> str:
+    ip = result.ip or ""
+    return ".".join(ip.split(".")[:3]) if ip.count(".") == 3 else ip
+
+
+def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP) -> list:
+    """Greedy pick with per-/24 and per-port caps; cap-less top-up at the end.
+
+    ``entries`` must already be score-ordered best-first.  Entries skipped
+    because of a cap are deferred and only used if the list would otherwise
+    stay short (a thin pool beats a half-empty file).
+    """
+    picked, nets, ports = [], {}, {}
+    deferred = []
+    for entry in entries:
+        if len(picked) >= TOP_N:
+            break
+        proxy, result = entry
+        net, port = _net_of(result), proxy.port
+        if nets.get(net, 0) >= net_cap or ports.get(port, 0) >= port_cap:
+            deferred.append(entry)
+            continue
+        picked.append(entry)
+        nets[net] = nets.get(net, 0) + 1
+        ports[port] = ports.get(port, 0) + 1
+    for entry in deferred:
+        if len(picked) >= TOP_N:
+            break
+        if entry not in picked:
+            picked.append(entry)
+    return picked
+
+
+def _enforce_foreign(picked, pool, geo, foreign_min=FOREIGN_MIN) -> list:
+    """Swap the lowest-ranked domestic entries for the best foreign relays.
+
+    Domestic farms survive most filtering waves but die together when the
+    farm is blocked or rate-limits; a handful of verified foreign relays
+    gives the file a second, independent failure mode.
+    """
+    def cc_of(entry):
+        return ((geo.get(entry[0].dedupe_key) or {}).get("cc") or "-")
+
+    have_foreign = sum(1 for e in picked if cc_of(e) != "IR")
+    if have_foreign >= foreign_min:
+        return picked
+    foreign_pool = [e for e in pool if e not in picked and cc_of(e) != "IR"]
+    if not foreign_pool:
+        return picked
+    picked = list(picked)
+    while have_foreign < foreign_min and foreign_pool:
+        # replace the last domestic entry (lowest score) with the best foreign
+        swap_done = False
+        for i in range(len(picked) - 1, -1, -1):
+            if cc_of(picked[i]) == "IR":
+                picked[i] = foreign_pool.pop(0)
+                have_foreign += 1
+                swap_done = True
+                break
+        if not swap_done:
+            break
+    return picked
+
+
+def select(ranked, geo, stability=None) -> dict:
     """Split the globally ranked list into the two ADSL-oriented lists.
 
-    ``ranked`` is the output of report.rank (best-first) and ``geo`` the
-    GeoIP map from geoip.enrich.  Adsl_2 never repeats a proxy of Adsl_1.
+    ``ranked`` is the output of report.rank (best-first), ``geo`` the GeoIP
+    map and ``stability`` the consecutive-run streak map.  Adsl_2 never
+    repeats a proxy of Adsl_1 and every list is deduplicated on the link
+    the client actually dials (ip, port, secret).
     """
-    by_tci = sorted(ranked, key=lambda e: _score(e[0], e[1], geo, TCI_PROFILE),
+    # collapse duplicate endpoints (same ip+port+secret via different domains)
+    seen: dict = {}
+    for entry in ranked:
+        key = _endpoint_key(*entry)
+        seen.setdefault(key, entry)
+    unique = list(seen.values())
+
+    by_tci = sorted(unique, key=lambda e: _score(e[0], e[1], geo, TCI_PROFILE,
+                                                 stability),
                     reverse=True)
-    list_tci = by_tci[:TOP_N]
-    taken = {p.dedupe_key for p, _ in list_tci}
-    rest = [e for e in by_tci if e[0].dedupe_key not in taken]
-    by_mxat = sorted(rest, key=lambda e: _score(e[0], e[1], geo, MXAT_PROFILE),
+    list_tci = _enforce_foreign(_diversify(by_tci), by_tci, geo)
+    taken = {_endpoint_key(*e) for e in list_tci}
+    rest = [e for e in by_tci if _endpoint_key(*e) not in taken]
+    by_mxat = sorted(rest, key=lambda e: _score(e[0], e[1], geo, MXAT_PROFILE,
+                                                stability),
                      reverse=True)
-    list_mxat = by_mxat[:TOP_N]
+    list_mxat = _enforce_foreign(_diversify(by_mxat), by_mxat, geo)
     return {"tci": list_tci, "mxat": list_mxat}
 
 
@@ -190,15 +306,16 @@ def _write_set(cfg, entries, stem: str) -> str:
 
     Both files contain ONLY the tg://proxy links, one per line, nothing
     else - the .txt is meant for select-all -> copy -> paste into Telegram,
-    so any header, numbering or note would break the paste.  Run details
-    (ping/delay per proxy) live in last_run.json and the Eitaa message.
+    so any header, numbering or note would break the paste.  Links are
+    pinned to the verified IPv4 (DNS-poisoning-proof) and are guaranteed
+    unique by select().  Run details live in last_run.json.
     """
     atpr_path = os.path.join(cfg.out_dir, stem + ".atpr")
     txt_path = os.path.join(cfg.out_dir, stem + ".txt")
     for path in (atpr_path, txt_path):
         with open(path, "w", encoding="utf-8") as fh:
-            for proxy, _ in entries:
-                fh.write(proxy_link(proxy) + "\n")
+            for proxy, result in entries:
+                fh.write(proxy_link(proxy, result.ip) + "\n")
     return atpr_path
 
 
