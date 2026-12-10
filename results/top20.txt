@@ -1,46 +1,47 @@
-20 پروکسی برتر MTProto برای تلگرام
-زمان گزارش: 2026-12-10 05:30 UTC
-تست شده: 2646 | تأیید شده با دیتاسنتر تلگرام: 925 | تأیید FakeTLS: 0 | فقط TCP: 24
+20 پروکسی برتر MTProto برای تلگرام (بهینه برای اینترنت ایران)
+زمان گزارش: 2026-12-10 05:50 UTC
+تست شده: 2646 | تأیید با دیتاسنتر تلگرام: 2546 | FakeTLS تأییدشده: 1608 | فقط TCP: 22 | داخل ایران: 299
+در ۲۰ برتر: 20 پروکسی FakeTLS (مقاوم به فیلترینگ) و 20 سرور داخل ایران
 
-1. ping=389ms delay=87ms type=secure level=dc src=solispirit
-   tg://proxy?server=hide.novcae.co.uk&port=8443&secret=dd104462821249bd7ac519130220c25d09
-2. ping=694ms delay=87ms type=secure level=dc src=radikal:verified
-   tg://proxy?server=speedtest.juhrsksde.info&port=8443&secret=dd71889eb517157210d61df330a5f11d95
-3. ping=87ms delay=88ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=85.133.196.12&port=8443&secret=104462821249bd7ac519130220c25d09
-4. ping=87ms delay=88ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=85.133.196.35&port=8443&secret=104462821249bd7ac519130220c25d09
-5. ping=86ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.19&port=443&secret=00000000000000000000000000000000
-6. ping=87ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.13&port=2020&secret=00000000000000000000000000000000
-7. ping=87ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=85.133.196.25&port=8443&secret=104462821249bd7ac519130220c25d09
-8. ping=88ms delay=89ms type=secure level=dc src=radikal:top100.txt
-   tg://proxy?server=37.49.227.53&port=8443&secret=dd104462821249bd7ac519130220c25d09
-9. ping=88ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=91.234.147.33&port=2020&secret=00000000000000000000000000000000
-10. ping=88ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=72.56.25.83&port=443&secret=8d5d905ac8e48a0e931c4701502bf252
-11. ping=88ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=72.56.94.135&port=9443&secret=58737358dee675be48618b79ece66f8c
-12. ping=718ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=server83.server-space52.info&port=2020&secret=00000000000000000000000000000000
-13. ping=726ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=samecore.sincevidaokthen.co.uk&port=443&secret=ca2a359591ad2004613c455c1f4d8d90
-14. ping=729ms delay=89ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=server93.server-space52.info&port=2020&secret=00000000000000000000000000000000
-15. ping=731ms delay=89ms type=secure level=dc src=radikal:verified
-   tg://proxy?server=for-ir.speedtestcdn.info&port=8443&secret=dd71889eb517157210d61df330a5f11d95
-16. ping=1280ms delay=89ms type=secure level=dc src=radikal:verified
-   tg://proxy?server=tg4.quki-hub.com&port=9443&secret=dd58737358dee675be48618b79ece66f8c
-17. ping=87ms delay=90ms type=classic level=dc src=radikal:top100.txt
-   tg://proxy?server=51.158.202.65&port=443&secret=083fe0c452e2407d835537872f097c54
-18. ping=87ms delay=90ms type=classic level=dc src=radikal:top100.txt
-   tg://proxy?server=89.19.217.206&port=443&secret=44f63df50ec68c8fa7d7ea1347ef6ea4
-19. ping=87ms delay=90ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=85.133.196.18&port=8443&secret=104462821249bd7ac519130220c25d09
-20. ping=89ms delay=90ms type=classic level=dc src=radikal:verified
-   tg://proxy?server=85.133.196.40&port=8443&secret=104462821249bd7ac519130220c25d09
+1. ping=376ms delay=97ms class=faketls+TLS country=IR src=radikal:top100.txt
+   tg://proxy?server=dast.salemr.ir&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+2. ping=94ms delay=98ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=85.133.200.243&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+3. ping=96ms delay=100ms class=faketls+TLS country=IR src=radikal:top100.txt
+   tg://proxy?server=85.133.200.251&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+4. ping=128ms delay=104ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=blue.golgoli2.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+5. ping=410ms delay=104ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=book.malavanann.co.uk&port=2096&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+6. ping=93ms delay=105ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=87.248.129.221&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+7. ping=96ms delay=105ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=85.133.200.249&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+8. ping=396ms delay=105ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=pack.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+9. ping=485ms delay=105ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=win.golgoli1.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+10. ping=403ms delay=106ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=room.coworcker.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+11. ping=96ms delay=107ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=87.248.129.216&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+12. ping=96ms delay=107ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=87.248.129.195&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+13. ping=495ms delay=107ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=hey.mamadkhatar.com&port=2058&secret=eefc799aa05d09d0fc7162bf0ddd880d5c6865792e6d616d61646b68617461722e636f6d
+14. ping=679ms delay=107ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=book.malavanann.co.uk&port=2053&secret=ee1603010200010001fc030386e24c3add706c61792e676f6f676c652e636f6d
+15. ping=604ms delay=108ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=mine.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+16. ping=94ms delay=109ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=85.133.200.213&port=8443&secret=ee104462821249bd7ac519130220c25d09626973636f7474692e79656b74616e65742e636f6d
+17. ping=96ms delay=109ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=87.248.129.190&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
+18. ping=103ms delay=110ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=85.133.200.250&port=1234&secret=ee1603010200010001fc030386e24c3add63646e2e79656b74616e65742e636f6d
+19. ping=400ms delay=110ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=permiiium.lavazemi2.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add7777772e7961686f6f2e636f6d
+20. ping=742ms delay=110ms class=faketls+TLS country=IR src=radikal:verified
+   tg://proxy?server=nick.talebi.co.uk&port=443&secret=ee1603010200010001fc030386e24c3add626973636f7474692e79656b74616e65742e636f6d
 
-نکته: برای استفاده، لینک هر خط را در تلگرام باز کنید یا فایل atpr را در تلگرام باز کنید.
+نکته: پروکسی‌های class=faketls+TLS و country=IR از داخل ایران بهترین شانس اتصال را دارند؛ اگر یکی Unavailable بود، مورد بعدی را امتحان کنید یا از لیست پشتیبان (top50.txt) استفاده کنید.
