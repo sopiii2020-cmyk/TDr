@@ -23,7 +23,7 @@ def _env_float(name: str, default: float) -> float:
 @dataclass
 class Config:
     # --- testing -------------------------------------------------------------
-    max_candidates: int = _env_int("MAX_CANDIDATES", 700)
+    max_candidates: int = _env_int("MAX_CANDIDATES", 3000)
     concurrency: int = _env_int("CONCURRENCY", 120)
     probe_timeout: float = _env_float("PROBE_TIMEOUT", 8.0)
     deadline_seconds: int = _env_int("DEADLINE_SECONDS", 900)
