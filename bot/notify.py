@@ -3,17 +3,20 @@
 Both channels are optional: when the credentials are not configured the
 delivery is skipped with a warning and the workflow still succeeds.
 
-Eitaa specifics: eitaayar.ir mirrors the Telegram bot API, so ``chat_id``
-must be the NUMERIC id of the chat. A username like ``@alienstar`` normally
-returns ``400: chat not found``. To make delivery work without manual
-troubleshooting this module:
+Eitaa specifics (per the official eitaayar.ir API guide):
+* only three methods exist: getMe, sendMessage, sendFile/sendDocument —
+  there is NO getUpdates, so the bot cannot discover chats by itself;
+* the bot can post ONLY to channels/groups where it is an ADMIN;
+* ``chat_id`` is the numeric id shown in the eitaayar.ir panel ("channels"
+  section) or a public channel username WITHOUT the leading ``@``;
+* personal accounts cannot be messaged through this API.
 
-1. tries the configured ``EITAA_CHAT_ID``,
-2. falls back to a chat id remembered from a previous run
-   (``results/state.json``),
-3. asks the bot for ``getUpdates`` and tries every chat that ever wrote to
-   the bot — after the user presses START once, their numeric id is
-   discovered automatically — and
+Therefore this module:
+1. validates the token with ``getMe`` (so a wrong token is obvious),
+2. tries every sensible form of ``EITAA_CHAT_ID`` (with and without ``@``,
+   plus the id remembered from a previous successful run in
+   ``results/state.json``),
+3. falls back from ``sendFile`` to ``sendDocument`` if needed, and
 4. remembers the chat id that worked, so later runs deliver instantly.
 """
 
@@ -30,10 +33,11 @@ import requests
 
 EITAAYAR_BASE = "https://eitaayar.ir/api"
 
-HINT = ("Eitaa delivery failed: no working chat id. Open Eitaa, find your own "
-        "bot (the one whose token is stored in EITAA_TOKEN), press START and "
-        "send any message once. The numeric chat id is then discovered "
-        "automatically on the next run.")
+HINT = ("eitaayar.ir can post ONLY to channels/groups where the bot is an "
+        "ADMIN — it cannot message personal accounts. Fix: in Eitaa add your "
+        "bot (the one in EITAA_TOKEN) as an ADMIN of your channel, then set "
+        "EITAA_CHAT_ID to that channel's username WITHOUT '@' or to the "
+        "numeric id shown in your eitaayar.ir panel (channels section).")
 
 
 def _state_path(cfg) -> str:
@@ -61,7 +65,10 @@ def _save_state(cfg, patch: dict) -> None:
 
 
 def _call(cfg, method: str, data: dict, files: dict | None = None):
-    """POST one eitaayar method; return (ok, description). ok is the JSON ok."""
+    """POST one eitaayar method; return (ok, description, payload).
+
+    ``ok`` mirrors the JSON ``ok`` field (HTTP 200 alone means nothing).
+    """
     resp = requests.post(f"{EITAAYAR_BASE}/{cfg.eitaa_token}/{method}",
                          data=data, files=files, timeout=90)
     try:
@@ -70,36 +77,15 @@ def _call(cfg, method: str, data: dict, files: dict | None = None):
         payload = {}
     ok = bool(payload.get("ok"))
     desc = payload.get("description") or (resp.text[:120] if not ok else "OK")
-    return ok, desc
+    return ok, desc, payload
 
 
-def _discovered_chats(cfg) -> list:
-    """Chat ids of everyone who ever wrote to the bot (needs one START)."""
-    try:
-        resp = requests.get(f"{EITAAYAR_BASE}/{cfg.eitaa_token}/getUpdates",
-                            timeout=30)
-        payload = resp.json()
-    except Exception as exc:
-        print(f"[notify] getUpdates failed: {exc}")
+def _variants(value) -> list:
+    """All sensible spellings of a chat id: '@x' -> ['@x', 'x']."""
+    v = str(value or "").strip()
+    if not v:
         return []
-    if not isinstance(payload, dict):
-        return []
-    if payload.get("ok") is False:
-        print(f"[notify] getUpdates -> {payload.get('description')}")
-        return []
-    updates = payload.get("result") or []
-    chats = []
-    for upd in updates if isinstance(updates, list) else []:
-        for key in ("message", "edited_message", "channel_post",
-                    "edited_channel_post", "chat_member", "my_chat_member"):
-            chat = (upd.get(key) or {}).get("chat") or {}
-            cid = chat.get("id")
-            if cid is None:
-                continue
-            label = chat.get("username") or chat.get("first_name") \
-                or chat.get("type", "chat")
-            chats.append((str(cid), str(label)))
-    return chats
+    return [v, v[1:]] if v.startswith("@") else [v]
 
 
 def _candidates(cfg) -> list:
@@ -111,25 +97,40 @@ def _candidates(cfg) -> list:
         if cid and all(cid != c for c, _ in out):
             out.append((cid, label))
 
-    if cfg.eitaa_chat_id:
-        add(cfg.eitaa_chat_id, "secret")
     remembered = _load_state(cfg).get("eitaa_chat_id")
     if remembered:
-        add(remembered, "remembered")
-    for cid, label in _discovered_chats(cfg):
-        add(cid, f"getUpdates:{label}")
+        for v in _variants(remembered):
+            add(v, "remembered")
+    if cfg.eitaa_chat_id:
+        for v in _variants(cfg.eitaa_chat_id):
+            add(v, "secret")
     return out
 
 
 def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
-    """Send the .atpr file + summary to Eitaa, auto-resolving the chat id."""
+    """Send the .atpr file + summary to Eitaa via eitaayar.ir."""
     if not cfg.eitaa_token:
         print("[notify] eitaa skipped: EITAA_TOKEN not set")
         return False
 
+    # token self-check: proves the token works and shows WHICH bot it is
+    try:
+        ok_me, me_desc, me = _call(cfg, "getMe", {})
+    except Exception as exc:
+        print(f"[notify] eitaa getMe failed: {exc}")
+        return False
+    if not ok_me:
+        print(f"[notify] eitaa token check FAILED: {me_desc} "
+              f"(EITAA_TOKEN is wrong or expired)")
+        return False
+    bot = me.get("result") or {}
+    print(f"[notify] eitaa token OK, bot: "
+          f"{bot.get('username') or bot.get('first_name') or 'unknown'} "
+          f"(id {bot.get('id')})")
+
     candidates = _candidates(cfg)
     if not candidates:
-        print(f"[notify] eitaa: no chat id available. {HINT}")
+        print(f"[notify] eitaa: no chat id configured. {HINT}")
         return False
     print(f"[notify] eitaa candidates: {[c[0] for c in candidates]}")
 
@@ -143,9 +144,14 @@ def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
             with open(file_path, "rb") as fh:
                 files = {"file": (filename, fh, mime)}
                 try:
-                    ok, desc = _call(cfg, "sendFile",
-                                     {"chat_id": cid, "caption": text[:1000]},
-                                     files=files)
+                    ok, desc, _ = _call(cfg, "sendFile",
+                                        {"chat_id": cid, "caption": text[:1000]},
+                                        files=files)
+                    if not ok and "method not found" in str(desc).lower():
+                        ok, desc, _ = _call(cfg, "sendDocument",
+                                            {"chat_id": cid,
+                                             "caption": text[:1000]},
+                                            files=files)
                 except Exception as exc:
                     print(f"[notify] sendFile chat {cid}: exception {exc}")
                     continue
@@ -161,8 +167,8 @@ def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
     targets = [(sent_to, "working chat")] if sent_to else candidates
     for cid, _ in targets:
         try:
-            ok, desc = _call(cfg, "sendMessage",
-                             {"chat_id": cid, "text": text[:4000]})
+            ok, desc, _ = _call(cfg, "sendMessage",
+                                {"chat_id": cid, "text": text[:4000]})
         except Exception as exc:
             print(f"[notify] sendMessage chat {cid}: exception {exc}")
             continue
@@ -176,7 +182,7 @@ def send_eitaa(cfg, text: str, file_path: str | None) -> bool:
     if sent_to:
         _save_state(cfg, {"eitaa_chat_id": sent_to})
         print(f"[notify] eitaa delivered to chat {sent_to} "
-              f"(id remembered for next runs)")
+              f"(remembered for next runs)")
         return file_ok or text_ok
 
     print(f"[notify] eitaa delivery FAILED for every candidate. {HINT}")
