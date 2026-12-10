@@ -13,20 +13,26 @@ This module therefore builds two EXTRA 20-item files next to the generic one:
 
 Both lists prefer, in order of weight:
 
+0. LINE-VERIFIED     : endpoints confirmed working from the user's OWN ADSL
+                       line (results/user_verified.json) are pinned to the
+                       top of BOTH files; the rest of their /24 farm gets a
+                       large affinity bonus - that /24 is the only route the
+                       target line has proven good (see the 2026-12-10 note
+                       below)
 1. proof level       : dc > tls > tcp (a real Telegram relay stays a must)
 2. FakeTLS secret    : classic/secure MTProto is DPI-detected inside Iran,
                        FakeTLS hides inside ordinary HTTPS
 3. clean SNI domain  : .ir / Iranian-popular domains are the gentlest for
                        Iranian ADSL DPI, big global domains are safe too
-4. hosted in Iran    : domestic route = no international leg + free national
-                       traffic; hosting on the SAME ISP group as the user's
-                       ADSL line (Asiatech server for an Asiatech line ...)
-                       gets an extra bonus
-5. country routing   : TCI (مخابرات) rides Turkey/Europe routes, Maxnet and
-                       Asiatech also use the UAE gateway heavily
+4. hosted in Iran    : DEMOTED - the 2026-12-10 field test showed the
+                       Iran-broadband promo farms (85.133.x, .info hosts)
+                       and Cloudflare-fronted relays all FAIL on the user's
+                       real TCI line, while a Frankfurt GamerHost relay at
+                       193.23.212.191:8443 connected with a 218 ms ping
+5. country routing   : Europe (esp. Germany) first; Maxnet and Asiatech
+                       also use the UAE gateway heavily
 6. clean ports       : 443 / 80 / 8443 / 2053+ are never throttled by ADSL
-7. measured latency  : real req_pq_multi -> resPQ delay, tier-weighted; each
-                       file is then WRITTEN FASTEST-FIRST (see below)
+7. measured latency  : real req_pq_multi -> resPQ delay, tier-weighted
 
 Guarantees on top of the raw scoring:
 * dedup on the dialled endpoint (ip, port, secret) - a farm publishing the
@@ -39,6 +45,8 @@ Guarantees on top of the raw scoring:
 * relays slower than MAX_DELAY_MS never reach an ADSL file - Telegram's own
   first check has a much shorter timeout, so a slow handshake would almost
   certainly read "Unavailable" from an Iranian line;
+* line-verified entries bypass the diversity caps and the gates (a farm the
+  user's own line proved good must never be filtered out by a heuristic);
 * at least 5 verified foreign relays per list as an independent fallback;
 * links are pinned to the IPv4 the probe reached (ISP DNS poisoning-proof).
 
@@ -48,6 +56,7 @@ every entry is a real, twice-verified MTProto proxy from the same test run.
 
 from __future__ import annotations
 
+import json
 import os
 
 from . import stability as _stability
@@ -66,6 +75,28 @@ TOP_N = 20
 NET_CAP = 3        # max entries per /24 network
 PORT_CAP = 3       # max entries per port number
 FOREIGN_MIN = 5    # at least this many non-Iran relays per list
+
+# ---- line-verified pinning (learned from the user's own ADSL line) ---------
+# 2026-12-10 field test: the user imported both ADSL files over their own
+# TCI ADSL line.  Telegram read "Unavailable" for EVERY entry except ONE -
+# 193.23.212.191:8443 connected instantly and showed a 218 ms ping.  That is
+# the only reachability measurement that exists from INSIDE the target line,
+# so it outranks every heuristic below:
+#   * the verified endpoint is pinned to the top of BOTH files (every
+#     distinct secret published for it becomes its own entry);
+#   * sibling relays on the same /24 (the Frankfurt GamerHost farm running
+#     avito.ru / api.ozon.ru / petrovich.ru FakeTLS SNIs) get a large bonus -
+#     they ride the exact route the user's line already proved good;
+#   * "hosted in Iran = best" is demoted to almost nothing: the TCI-broadband
+#     promo fleet (85.133.x:1234) and the .info promo hosts all FAILED on the
+#     user's line, as did the Cloudflare-fronted .co.uk relays.
+USER_VERIFIED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                  os.pardir, "results", "user_verified.json")
+PIN_BONUS = 400          # endpoint proven working from the user's own line
+FLEET_BONUS = 55         # sibling relay on a line-verified /24 farm
+CF_PENALTY = -45         # Cloudflare-fronted relays failed on the user's line
+PINNED_CAP = 8           # max pinned entries per file
+VERIFIED_NET_CAP = 6     # entries allowed per line-verified /24 (vs NET_CAP)
 
 # ---- why "Unavailable" right after an import, and what we do about it ------
 # The status Telegram shows in its proxy list is NOT a TCP ping: it is a full
@@ -89,7 +120,9 @@ PING_TIERS = ((250, 25), (500, 18), (800, 10), (1200, 4))
 DC_BONUS = {"dc": 30, "tls": 6, "tcp": -12}
 
 # Ports Iranian ADSL providers never shape/throttle.
-PORT_BONUS = {443: 8, 80: 6, 8443: 5, 2053: 4, 2083: 4, 2087: 4, 2096: 4,
+# 8443 outranks 443: the line-verified endpoint (218 ms on the user's line)
+# is an 8443 relay on the same farm family.
+PORT_BONUS = {443: 10, 80: 6, 8443: 12, 2053: 4, 2083: 4, 2087: 4, 2096: 4,
               5228: 3, 993: 2, 995: 2}
 
 # Classic/secure MTProto is detected by the Iranian DPI on ADSL lines too;
@@ -97,8 +130,13 @@ PORT_BONUS = {443: 8, 80: 6, 8443: 5, 2053: 4, 2083: 4, 2087: 4, 2096: 4,
 # non-FakeTLS server is hosted on the user's own ADSL provider network.
 NO_FAKETLS_PENALTY = -50
 
-IRAN_HOSTED = 60            # server inside Iran (cc == IR)
-SAME_ISP = 25               # hosting ISP matches the user's ADSL ISP group
+# Field-test verdict (2026-12-10): Iran-broadband promo farms and CF-fronted
+# relays all failed on the user's real line, while a German relay worked.
+# "Domestic = free national traffic" does not beat "actually unreachable",
+# so the domestic bonus collapses to a tie-breaker and the same-ISP bonus
+# is gone entirely (a TCI-hosted promo box is NOT a good TCI-line relay).
+IRAN_HOSTED = 12            # server inside Iran (cc == IR) - small now
+SAME_ISP = 0                # hosting ISP no longer matches any bonus
 
 STABLE_BONUS_PER_RUN = 6    # per consecutive verified run (see stability.py)
 STABLE_BONUS_CAP = 18       # ... capped: 3 runs of survival == full bonus
@@ -127,7 +165,7 @@ _GLOBAL_SNI = {
 # TCI (مخابرات) rides mostly the Turkey/Europe international routes.
 TCI_COUNTRY = {
     "IR": IRAN_HOSTED,
-    "TR": 22, "DE": 20, "IT": 20, "NL": 18, "FR": 18,
+    "TR": 22, "DE": 24, "IT": 20, "NL": 18, "FR": 18,
     "AT": 16, "CH": 16, "GB": 15, "BE": 15, "ES": 14,
     "AM": 15, "GE": 15, "AZ": 14,
     "SE": 13, "NO": 12, "DK": 13, "FI": 12, "PL": 13, "CZ": 13, "SK": 12,
@@ -141,7 +179,7 @@ TCI_COUNTRY = {
 MXAT_COUNTRY = {
     "IR": IRAN_HOSTED,
     "AE": 20, "TR": 20, "AM": 14, "GE": 14, "AZ": 14,
-    "DE": 16, "NL": 16, "FR": 15, "IT": 15, "GB": 12, "AT": 13, "CH": 13,
+    "DE": 20, "NL": 16, "FR": 15, "IT": 15, "GB": 12, "AT": 13, "CH": 13,
     "BE": 13, "ES": 12,
     "SE": 11, "DK": 11, "FI": 10, "PL": 11, "CZ": 11, "HU": 11, "RO": 11,
     "BG": 11, "GR": 10,
@@ -164,21 +202,23 @@ MXAT_PROFILE = {"country": MXAT_COUNTRY, "isp_hints": _MXAT_ISP_HINTS}
 
 CAPTION_TCI = (
     "20 پروکسی تلگرام بهینه برای ADSL مخابرات (TCI) — فایل Adsl_1\n"
-    "هر لینک دو مرحله تست شده و بر اساس پینگ واقعی مرتب شده است "
-    "(سریع‌ترین اول).\n"
-    "اگر بلافاصله بعد از ایمپورت همه Unavailable نشان داده شد، طبیعی است: "
-    "تلگرام همه را یک‌جا با تایم‌اوت کوتاه چک می‌کند؛ روی هر کد بزنید تا وصل "
-    "شود و پینگش نمایش داده شود. فقط تلگرام رسمی به‌روز (ایتا و نسخه‌های "
-    "قدیمی FakeTLS را پشتیبانی نمی‌کنند)."
+    "چند مدخل اول همان سروری است که روی خط مخابرات واقعی تأیید شد "
+    "(Connected با پینگ ۲۱۸ms)؛ بقیه بر اساس هم‌خانواده بودن با آن مسیر و "
+    "سریع‌ترین پاسخ مرتب شده‌اند.\n"
+    "اگر بلافاصله بعد از ایمپورت بعضی Unavailable شد، طبیعی است: تلگرام همه "
+    "را یک‌جا با تایم‌اوت کوتاه چک می‌کند؛ روی هر کد بزنید تا وصل شود و پینگ "
+    "نمایش داده شود. فقط تلگرام رسمی به‌روز (ایتا و نسخه‌های قدیمی FakeTLS "
+    "را پشتیبانی نمی‌کنند)."
 )
 CAPTION_MXAT = (
     "20 پروکسی تلگرام بهینه برای ADSL مکس‌نت و آسیانت — فایل Adsl_2\n"
-    "هر لینک دو مرحله تست شده و بر اساس پینگ واقعی مرتب شده است "
-    "(سریع‌ترین اول).\n"
-    "اگر بلافاصله بعد از ایمپورت همه Unavailable نشان داده شد، طبیعی است: "
-    "تلگرام همه را یک‌جا با تایم‌اوت کوتاه چک می‌کند؛ روی هر کد بزنید تا وصل "
-    "شود و پینگش نمایش داده شود. فقط تلگرام رسمی به‌روز (ایتا و نسخه‌های "
-    "قدیمی FakeTLS را پشتیبانی نمی‌کنند)."
+    "چند مدخل اول همان سروری است که روی خط مخابرات واقعی تأیید شد "
+    "(Connected با پینگ ۲۱۸ms) و از مسیر اروپا برای مکس‌نت/آسیانت هم مناسب "
+    "است؛ بقیه بر اساس سریع‌ترین پاسخ مرتب شده‌اند.\n"
+    "اگر بلافاصله بعد از ایمپورت بعضی Unavailable شد، طبیعی است: تلگرام همه "
+    "را یک‌جا با تایم‌اوت کوتاه چک می‌کند؛ روی هر کد بزنید تا وصل شود و پینگ "
+    "نمایش داده شود. فقط تلگرام رسمی به‌روز (ایتا و نسخه‌های قدیمی FakeTLS "
+    "را پشتیبانی نمی‌کنند)."
 )
 
 
@@ -193,9 +233,52 @@ def _sni_bonus(sni: str) -> int:
     return SNI_OTHER_FAKETLS
 
 
-def _score(proxy, result, geo, profile, stability=None) -> float:
+# ---- line-verified helpers --------------------------------------------------
+
+def _load_user_verified() -> list:
+    """[(host, port), ...] endpoints confirmed from the user's own ADSL line.
+
+    ``results/user_verified.json`` is committed next to the outputs; when a
+    new endpoint is confirmed from the user's line (Telegram shows Connected
+    with a real ping), appending its ``ip:port`` there teaches the next run
+    to pin it.  Any problem reading the file simply disables the pinning.
+    """
+    try:
+        with open(USER_VERIFIED_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+        out = []
+        for item in data.get("verified", []):
+            host, _, port = str(item).rpartition(":")
+            if host and port.isdigit():
+                out.append((host.lower().strip(), int(port)))
+        return out
+    except Exception:
+        return []
+
+
+def _verified_nets(verified) -> set:
+    """/24 prefixes (first three octets) of the line-verified IPv4 endpoints."""
+    nets = set()
+    for host, _ in verified:
+        parts = host.split(".")
+        if len(parts) == 4 and all(p.isdigit() for p in parts):
+            nets.add(".".join(parts[:3]))
+    return nets
+
+
+def _is_pinned(entry, verified) -> bool:
+    """True when this entry dials an endpoint the user's line confirmed."""
+    proxy, result = entry
+    host = (result.ip or proxy.server or "").lower()
+    return any(host == vh and proxy.port == vp for vh, vp in verified)
+
+
+def _score(proxy, result, geo, profile, stability=None,
+           verified_nets=None) -> float:
     info = geo.get(proxy.dedupe_key) or {}
     cc = info.get("cc")
+    isp = (info.get("isp") or "").lower()
+    org = (info.get("org") or "").lower()
     score = 0.0
 
     score += DC_BONUS.get(result.level, 0)
@@ -211,11 +294,20 @@ def _score(proxy, result, geo, profile, stability=None) -> float:
 
     if cc == "IR":
         score += IRAN_HOSTED
-        isp = (info.get("isp") or "").lower()
-        if any(hint in isp for hint in profile["isp_hints"]):
+        if SAME_ISP and any(hint in isp for hint in profile["isp_hints"]):
             score += SAME_ISP
     else:
         score += profile["country"].get(cc, DEFAULT_COUNTRY)
+
+    # Cloudflare-fronted relays failed on the user's real ADSL line (the
+    # .co.uk farms); sink them behind same-latency bare-metal relays.
+    if "cloudflare" in isp or "cloudflare" in org:
+        score += CF_PENALTY
+
+    # sibling of a line-verified endpoint -> same farm, same route the
+    # user's own line proved good (2026-12-10 field test)
+    if verified_nets and _net_of(result) in verified_nets:
+        score += FLEET_BONUS
 
     score += PORT_BONUS.get(proxy.port, 0)
 
@@ -251,15 +343,23 @@ def _net_of(result) -> str:
     return ".".join(ip.split(".")[:3]) if ip.count(".") == 3 else ip
 
 
-def _strict_pick(entries, net_cap, port_cap, want=TOP_N) -> list:
-    """Greedy score-ordered pick honouring per-/24 and per-port caps."""
+def _strict_pick(entries, net_cap, port_cap, special_nets=frozenset(),
+                 special_cap=VERIFIED_NET_CAP, want=TOP_N) -> list:
+    """Greedy score-ordered pick honouring per-/24 and per-port caps.
+
+    Entries on a line-verified /24 farm follow ``special_cap`` instead of
+    the normal caps - the farm the user's own line proved good deserves
+    more than three slots (it still stays capped, just looser).
+    """
     picked, nets, ports = [], {}, {}
     for entry in entries:
         if len(picked) >= want:
             break
         proxy, result = entry
         net, port = _net_of(result), proxy.port
-        if nets.get(net, 0) >= net_cap or ports.get(port, 0) >= port_cap:
+        ncap = special_cap if net in special_nets else net_cap
+        pcap = special_cap if net in special_nets else port_cap
+        if nets.get(net, 0) >= ncap or ports.get(port, 0) >= pcap:
             continue
         picked.append(entry)
         nets[net] = nets.get(net, 0) + 1
@@ -267,7 +367,8 @@ def _strict_pick(entries, net_cap, port_cap, want=TOP_N) -> list:
     return picked
 
 
-def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP) -> list:
+def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP,
+               special_nets=frozenset(), want=TOP_N) -> list:
     """Greedy pick with per-/24 and per-port caps, degraded gracefully.
 
     The list is built with the TIGHTEST caps the verified pool supports:
@@ -278,14 +379,15 @@ def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP) -> list:
     half-empty file, but even then it must not dump every extra entry on
     the highest-scored port.
     """
-    picked = _strict_pick(entries, net_cap, port_cap)
+    picked = _strict_pick(entries, net_cap, port_cap, special_nets, want=want)
     for grow in (1, 2, 3):
-        if len(picked) >= TOP_N:
+        if len(picked) >= want:
             break
-        grown = _strict_pick(entries, net_cap + grow, port_cap + grow)
-        if len(grown) >= TOP_N or len(grown) > len(picked):
+        grown = _strict_pick(entries, net_cap + grow, port_cap + grow,
+                             special_nets, want=want)
+        if len(grown) >= want or len(grown) > len(picked):
             picked = grown
-    if len(picked) < TOP_N:
+    if len(picked) < want:
         # last resort: fill from unpicked entries, spread across ports
         taken = {_endpoint_key(*e) for e in picked}
         by_port: dict = {}
@@ -294,28 +396,32 @@ def _diversify(entries, net_cap=NET_CAP, port_cap=PORT_CAP) -> list:
                 continue
             by_port.setdefault(entry[0].port, []).append(entry)
         order = sorted(by_port, key=lambda p: len(by_port[p]))
-        while len(picked) < TOP_N and any(by_port[p] for p in order):
+        while len(picked) < want and any(by_port[p] for p in order):
             for p in order:
-                if len(picked) >= TOP_N:
+                if len(picked) >= want:
                     break
                 if by_port[p]:
                     picked.append(by_port[p].pop(0))
     return picked
 
 
-def _fits(entry, picked, net_cap=NET_CAP, port_cap=PORT_CAP) -> bool:
+def _fits(entry, picked, net_cap=NET_CAP, port_cap=PORT_CAP,
+          special_nets=frozenset(), special_cap=VERIFIED_NET_CAP) -> bool:
     """True when adding ``entry`` keeps the /24 and port caps intact."""
     proxy, result = entry
     net, port = _net_of(result), proxy.port
+    ncap = special_cap if net in special_nets else net_cap
+    pcap = special_cap if net in special_nets else port_cap
     nets, ports = {}, {}
     for other, other_result in picked:
         onet = _net_of(other_result)
         nets[onet] = nets.get(onet, 0) + 1
         ports[other.port] = ports.get(other.port, 0) + 1
-    return (nets.get(net, 0) < net_cap and ports.get(port, 0) < port_cap)
+    return (nets.get(net, 0) < ncap and ports.get(port, 0) < pcap)
 
 
-def _enforce_foreign(picked, pool, geo, foreign_min=FOREIGN_MIN) -> list:
+def _enforce_foreign(picked, pool, geo, foreign_min=FOREIGN_MIN,
+                     special_nets=frozenset()) -> list:
     """Swap the lowest-ranked domestic entries for the best foreign relays.
 
     Domestic farms survive most filtering waves but die together when the
@@ -343,7 +449,8 @@ def _enforce_foreign(picked, pool, geo, foreign_min=FOREIGN_MIN) -> list:
                 for cap_slack in (0, 3):      # strict first, then degraded
                     for j, entry in enumerate(foreign_pool):
                         if _fits(entry, picked,
-                                 NET_CAP + cap_slack, PORT_CAP + cap_slack):
+                                 NET_CAP + cap_slack, PORT_CAP + cap_slack,
+                                 special_nets):
                             cand = foreign_pool.pop(j)
                             break
                     if cand is not None:
@@ -387,34 +494,62 @@ def select(ranked, geo, stability=None) -> dict:
     """Split the globally ranked list into the two ADSL-oriented lists.
 
     ``ranked`` is the output of report.rank (best-first), ``geo`` the GeoIP
-    map and ``stability`` the consecutive-run streak map.  Adsl_2 never
-    repeats a proxy of Adsl_1 and every list is deduplicated on the link
-    the client actually dials (ip, port, secret).
+    map and ``stability`` the consecutive-run streak map.  Line-verified
+    endpoints (results/user_verified.json) are pinned to the top of BOTH
+    lists; Adsl_2 never repeats a non-pinned proxy of Adsl_1 and every list
+    is deduplicated on the link the client actually dials
+    (ip, port, secret).
     """
+    verified = _load_user_verified()
+    verified_nets = _verified_nets(verified)
+
     # collapse duplicate endpoints (same ip+port+secret via different domains)
     seen: dict = {}
     for entry in ranked:
         key = _endpoint_key(*entry)
         seen.setdefault(key, entry)
-    unique = _latency_gate(_faketls_gate(list(seen.values())))
+    unique = list(seen.values())
 
-    by_tci = sorted(unique, key=lambda e: _score(e[0], e[1], geo, TCI_PROFILE,
-                                                 stability),
-                    reverse=True)
-    list_tci = _enforce_foreign(_diversify(by_tci), by_tci, geo)
-    taken = {_endpoint_key(*e) for e in list_tci}
-    rest = [e for e in by_tci if _endpoint_key(*e) not in taken]
-    by_mxat = sorted(rest, key=lambda e: _score(e[0], e[1], geo, MXAT_PROFILE,
-                                                stability),
-                     reverse=True)
-    list_mxat = _enforce_foreign(_diversify(by_mxat), by_mxat, geo)
-    # Fastest-first emission: Telegram's import check only shows a ping when
-    # the full handshake fits its short timeout - put the quickest verified
-    # relays at the top so the file opens with real ping values instead of a
-    # wall of "Unavailable".
-    list_tci.sort(key=lambda e: e[1].latency_ms())
-    list_mxat.sort(key=lambda e: e[1].latency_ms())
-    return {"tci": list_tci, "mxat": list_mxat}
+    # pin first, filter later: a line-proven endpoint must never fall to a
+    # heuristic gate (latency/faketls) measured from a foreign runner
+    pinned, rest = [], []
+    for entry in unique:
+        (pinned if _is_pinned(entry, verified) else rest).append(entry)
+    pinned = sorted(pinned, key=lambda e: e[1].latency_ms())[:PINNED_CAP]
+    rest = _latency_gate(_faketls_gate(rest))
+
+    taken = {_endpoint_key(*e) for e in pinned}
+    lists = {}
+    # both files want TOP_N total; pinned entries occupy the first slots
+    want_rest = max(TOP_N - len(pinned), 0)
+    for name, profile in (("tci", TCI_PROFILE), ("mxat", MXAT_PROFILE)):
+        # Adsl_2 never repeats a normal Adsl_1 pick, BUT the line-verified
+        # /24 farm is shareable: it is the only route the user's lines have
+        # proven good, so each WiFi gets its own slice of it (like the pins)
+        pool = [e for e in rest
+                if _endpoint_key(*e) not in taken
+                or _net_of(e[1]) in verified_nets]
+        scores = {_endpoint_key(*e): _score(e[0], e[1], geo, profile,
+                                            stability, verified_nets)
+                  for e in pool}
+        ordered = sorted(pool, key=lambda e: scores[_endpoint_key(*e)],
+                         reverse=True)
+        picked = _diversify(ordered, special_nets=verified_nets,
+                            want=want_rest)
+        picked = _enforce_foreign(picked, ordered, geo,
+                                  special_nets=verified_nets)[:want_rest]
+        # score-first emission (latency as tie-break): score now carries the
+        # line-verified fleet affinity and the Iran/CF field-test corrections
+        picked.sort(key=lambda e: (-scores[_endpoint_key(*e)],
+                                   e[1].latency_ms()))
+        lists[name] = picked
+        taken |= {_endpoint_key(*e) for e in picked}
+
+    # the proven endpoint leads BOTH files: it is the only endpoint the
+    # target lines have actually confirmed, and each WiFi imports its own file
+    return {"tci": pinned + lists["tci"],
+            "mxat": pinned + lists["mxat"],
+            "pinned": [f"{host}:{port}" for host, port in verified]}
 
 
 def _write_set(cfg, entries, stem: str) -> str:

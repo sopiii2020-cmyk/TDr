@@ -143,6 +143,13 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
         ],
     }
     if adsl_lists:
+        pinned = set(adsl_lists.get("pinned") or [])
+
+        def _pin_count(entries):
+            return sum(1 for p, r in entries
+                       if f"{(r.ip or p.server or '').lower()}:{p.port}"
+                       in pinned)
+
         payload["adsl_files"] = {
             label: {
                 "file": f"{stem}.atpr",
@@ -151,8 +158,11 @@ def write_reports(cfg, ranked, stats, geo=None, adsl_lists=None) -> dict:
                 "faketls": sum(1 for p, _ in entries if p.secret.emulate_tls),
                 "iran_hosted": sum(1 for p, _ in entries
                                    if _country(p, geo) == "IR"),
+                "line_verified": _pin_count(entries),
                 "delay_ms": _delay_stats(entries),
-                "ordered_by": "fastest-ping-first",
+                "ordered_by": ("line-verified-first-then-score"
+                               if pinned and _pin_count(entries)
+                               else "score-then-ping"),
                 "servers": [f"{p.server}:{p.port}" for p, _ in entries],
             }
             for label, stem, providers, entries in (
@@ -186,8 +196,9 @@ def summary_text(cfg, ranked, stats, geo=None) -> str:
         "هم اکنون زنده‌اند (لینک‌ها با IP مستقیم و بدون DNS)",
         f"ترکیب ۲۰ برتر: {tls_in_top} پروکسی FakeTLS + {iran_in_top} سرور داخل ایران",
         f"فایل‌های ویژه ADSL: Adsl_1.atpr (مخابرات) و Adsl_2.atpr "
-        f"(مکس‌نت و آسیانت) — هرکدام {cfg.top_n} پروکسی، مرتب بر اساس پینگ "
-        "واقعی (سریع‌ترین اول)",
+        f"(مکس‌نت و آسیانت) — هرکدام {cfg.top_n} پروکسی؛ مدخل‌های اول همان "
+        "سرور تأییدشده روی خط واقعی کاربر است (results/user_verified.json) "
+        "و بقیه بر اساس امتیاز خط و پینگ مرتب شده‌اند",
         f"بهترین پروکسی: ping={best.tcp_ms}ms delay={best.rtt_ms}ms "
         f"class={_class_tag(best_proxy)} country={_country(best_proxy, geo)}",
         "",

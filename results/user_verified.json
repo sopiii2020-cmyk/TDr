@@ -1,0 +1,7 @@
+{
+  "updated": "2026-12-10",
+  "note": "Endpoints confirmed working from the user's own Iranian ADSL line (Telegram showed Connected with a real ping). Every other endpoint imported that day read Unavailable, so these are pinned to the top of the ADSL files and their /24 farm gets a large affinity bonus. Add an \"ip:port\" line here whenever another endpoint is confirmed from the user's line.",
+  "verified": [
+    "193.23.212.191:8443"
+  ]
+}

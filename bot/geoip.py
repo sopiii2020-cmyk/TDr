@@ -19,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
-BATCH_URL = "http://ip-api.com/batch?fields=status,countryCode,isp,query"
+BATCH_URL = "http://ip-api.com/batch?fields=status,countryCode,isp,org,query"
 BATCH_SIZE = 100
 BATCH_PAUSE = 4.0
 POOL_CAP = 990          # stay well inside the free-tier rate limit
@@ -34,9 +34,11 @@ def _resolve(host: str):
 
 
 def enrich(pairs) -> dict:
-    """Return ``{proxy.dedupe_key: {"cc": ..., "isp": ...}}``.
+    """Return ``{proxy.dedupe_key: {"cc": ..., "isp": ..., "org": ...}}``.
 
     ``pairs`` is the list of (proxy, ProbeResult) tuples from probe_all.
+    ``org`` lets the ADSL scorer detect Cloudflare-fronted relays, which the
+    2026-12-10 field test showed failing on the user's real Iranian line.
     """
     geo: dict = {}
     survivors = [(p, r) for p, r in pairs if r.level in ("dc", "tls")]
@@ -88,7 +90,8 @@ def enrich(pairs) -> dict:
             if ip in by_ip:
                 row = by_ip[ip]
                 geo[key] = {"cc": row.get("countryCode"),
-                            "isp": (row.get("isp") or "")[:60]}
+                            "isp": (row.get("isp") or "")[:60],
+                            "org": (row.get("org") or "")[:60]}
         if start + BATCH_SIZE < len(unique_ips):
             time.sleep(BATCH_PAUSE)
 
